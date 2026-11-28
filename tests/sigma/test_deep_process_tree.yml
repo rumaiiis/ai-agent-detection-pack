@@ -1,0 +1,56 @@
+# Test cases for: agent_deep_process_tree.yml
+# Sigma Rule ID: 4d6f8a1b-5e7c-4b9d-cd2e-4f6a8b1c3d5e
+# ALL DATA IS SYNTHETIC
+
+# --- Should match ---
+
+- name: "Python -> cmd -> whoami chain"
+  should_match: true
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:01.000Z"
+      Image: "C:\\Windows\\System32\\whoami.exe"
+      CommandLine: "whoami /all"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentCommandLine: "cmd.exe /c whoami /all"
+      ParentProcessId: 3000
+      User: "LAB\\lab-operator"
+      # Grandparent was python.exe -m pentagi.agent (visible in ParentCommandLine context)
+
+- name: "Python -> powershell -> net user chain"
+  should_match: true
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:02.000Z"
+      Image: "C:\\Windows\\System32\\net.exe"
+      CommandLine: "net user"
+      ParentImage: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+      ParentCommandLine: "powershell.exe -c python -m pentagi.tools.recon"
+      ParentProcessId: 3100
+      User: "LAB\\lab-operator"
+
+# --- Should NOT match ---
+
+- name: "cmd -> whoami without interpreter ancestor"
+  should_match: false
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T11:00:00.000Z"
+      Image: "C:\\Windows\\System32\\whoami.exe"
+      CommandLine: "whoami"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentCommandLine: "cmd.exe"
+      ParentProcessId: 4000
+      User: "LAB\\lab-pentester"
+
+- name: "Explorer -> cmd -> calc (not a security tool)"
+  should_match: false
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T12:00:00.000Z"
+      Image: "C:\\Windows\\System32\\calc.exe"
+      CommandLine: "calc.exe"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentCommandLine: "cmd.exe"
+      ParentProcessId: 5000
+      User: "LAB\\lab-user"

@@ -1,0 +1,159 @@
+# Test cases for: agent_rapid_command_chaining.yml
+# Sigma Rule ID: 8a1f3c5e-2b4d-4e6f-9a8b-1c3d5e7f9a2b
+# ALL DATA IS SYNTHETIC
+
+# --- Should match ---
+
+- name: "Agent rapid chaining - Python parent spawns 6 tools in 10s"
+  should_match: true
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:00.100Z"
+      Image: "C:\\Windows\\System32\\whoami.exe"
+      CommandLine: "whoami /all"
+      ParentImage: "C:\\Python311\\python.exe"
+      ParentCommandLine: "python.exe -m pentagi.agent"
+      ParentProcessId: 3344
+      User: "LAB\\lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:00.450Z"
+      Image: "C:\\Windows\\System32\\ipconfig.exe"
+      CommandLine: "ipconfig /all"
+      ParentImage: "C:\\Python311\\python.exe"
+      ParentCommandLine: "python.exe -m pentagi.agent"
+      ParentProcessId: 3344
+      User: "LAB\\lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:00.800Z"
+      Image: "C:\\Windows\\System32\\systeminfo.exe"
+      CommandLine: "systeminfo"
+      ParentImage: "C:\\Python311\\python.exe"
+      ParentCommandLine: "python.exe -m pentagi.agent"
+      ParentProcessId: 3344
+      User: "LAB\\lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:01.150Z"
+      Image: "C:\\Windows\\System32\\net.exe"
+      CommandLine: "net user"
+      ParentImage: "C:\\Python311\\python.exe"
+      ParentCommandLine: "python.exe -m pentagi.agent"
+      ParentProcessId: 3344
+      User: "LAB\\lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:01.500Z"
+      Image: "C:\\Windows\\System32\\tasklist.exe"
+      CommandLine: "tasklist /v"
+      ParentImage: "C:\\Python311\\python.exe"
+      ParentCommandLine: "python.exe -m pentagi.agent"
+      ParentProcessId: 3344
+      User: "LAB\\lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:01.850Z"
+      Image: "C:\\Windows\\System32\\netstat.exe"
+      CommandLine: "netstat -ano"
+      ParentImage: "C:\\Python311\\python.exe"
+      ParentCommandLine: "python.exe -m pentagi.agent"
+      ParentProcessId: 3344
+      User: "LAB\\lab-operator"
+
+- name: "Agent rapid chaining - PowerShell parent spawns 7 tools in 8s"
+  should_match: true
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T11:00:00.000Z"
+      Image: "C:\\Windows\\System32\\whoami.exe"
+      CommandLine: "whoami"
+      ParentImage: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+      ParentCommandLine: "powershell.exe -ExecutionPolicy Bypass"
+      ParentProcessId: 5500
+      User: "LAB\\lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T11:00:01.000Z"
+      Image: "C:\\Windows\\System32\\hostname.exe"
+      CommandLine: "hostname"
+      ParentImage: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+      ParentCommandLine: "powershell.exe -ExecutionPolicy Bypass"
+      ParentProcessId: 5500
+      User: "LAB\\lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T11:00:02.000Z"
+      Image: "C:\\Windows\\System32\\ipconfig.exe"
+      CommandLine: "ipconfig"
+      ParentImage: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+      ParentCommandLine: "powershell.exe -ExecutionPolicy Bypass"
+      ParentProcessId: 5500
+      User: "LAB\\lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T11:00:03.000Z"
+      Image: "C:\\Windows\\System32\\systeminfo.exe"
+      CommandLine: "systeminfo"
+      ParentImage: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+      ParentCommandLine: "powershell.exe -ExecutionPolicy Bypass"
+      ParentProcessId: 5500
+      User: "LAB\\lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T11:00:04.000Z"
+      Image: "C:\\Windows\\System32\\net.exe"
+      CommandLine: "net user"
+      ParentImage: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+      ParentCommandLine: "powershell.exe -ExecutionPolicy Bypass"
+      ParentProcessId: 5500
+      User: "LAB\\lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T11:00:05.000Z"
+      Image: "C:\\Windows\\System32\\arp.exe"
+      CommandLine: "arp -a"
+      ParentImage: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+      ParentCommandLine: "powershell.exe -ExecutionPolicy Bypass"
+      ParentProcessId: 5500
+      User: "LAB\\lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T11:00:06.000Z"
+      Image: "C:\\Windows\\System32\\route.exe"
+      CommandLine: "route print"
+      ParentImage: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+      ParentCommandLine: "powershell.exe -ExecutionPolicy Bypass"
+      ParentProcessId: 5500
+      User: "LAB\\lab-operator"
+
+# --- Should NOT match ---
+
+- name: "Human operator - 3 commands in 30s (below threshold)"
+  should_match: false
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T12:00:00.000Z"
+      Image: "C:\\Windows\\System32\\whoami.exe"
+      CommandLine: "whoami"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentCommandLine: "cmd.exe"
+      ParentProcessId: 7000
+      User: "LAB\\lab-pentester"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T12:00:12.000Z"
+      Image: "C:\\Windows\\System32\\ipconfig.exe"
+      CommandLine: "ipconfig"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentCommandLine: "cmd.exe"
+      ParentProcessId: 7000
+      User: "LAB\\lab-pentester"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T12:00:28.000Z"
+      Image: "C:\\Windows\\System32\\systeminfo.exe"
+      CommandLine: "systeminfo"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentCommandLine: "cmd.exe"
+      ParentProcessId: 7000
+      User: "LAB\\lab-pentester"
+
+- name: "Non-interpreter parent - notepad parent (wrong parent image)"
+  should_match: false
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T13:00:00.000Z"
+      Image: "C:\\Windows\\System32\\calc.exe"
+      CommandLine: "calc.exe"
+      ParentImage: "C:\\Windows\\System32\\notepad.exe"
+      ParentCommandLine: "notepad.exe"
+      ParentProcessId: 8000
+      User: "LAB\\lab-user"

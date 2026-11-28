@@ -1,0 +1,81 @@
+# Test cases for: agent_pentagi_artefacts.yml, agent_hexstrike_artefacts.yml, agent_strix_artefacts.yml
+# Sigma Rule IDs: 6f8b1c3d-..., 7a9c2d4e-..., 8b1d3e5f-...
+# ALL DATA IS SYNTHETIC
+
+# --- Should match (PentAGI) ---
+
+- name: "PentAGI agent module in command line"
+  should_match: true
+  rule: agent_pentagi_artefacts.yml
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:00.000Z"
+      Image: "C:\\Python311\\python.exe"
+      CommandLine: "python.exe -m pentagi.agent --target 10.0.2.10"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      CurrentDirectory: "C:\\tools\\pentagi"
+      User: "LAB\\lab-operator"
+
+- name: "PentAGI tools module in command line"
+  should_match: true
+  rule: agent_pentagi_artefacts.yml
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:05:00.000Z"
+      Image: "C:\\Python311\\python.exe"
+      CommandLine: "python.exe -c \"from pentagi.tools import scanner; scanner.run()\""
+      ParentImage: "C:\\Python311\\python.exe"
+      CurrentDirectory: "C:\\tools\\pentagi"
+      User: "LAB\\lab-operator"
+
+# --- Should match (HexStrike) ---
+
+- name: "HexStrike core module in command line"
+  should_match: true
+  rule: agent_hexstrike_artefacts.yml
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T11:00:00.000Z"
+      Image: "C:\\Python311\\python.exe"
+      CommandLine: "python.exe -m hexstrike.core --mode auto"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      CurrentDirectory: "C:\\tools\\hexstrike"
+      User: "LAB\\lab-operator"
+
+# --- Should match (Strix) ---
+
+- name: "Strix agent module in command line"
+  should_match: true
+  rule: agent_strix_artefacts.yml
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T12:00:00.000Z"
+      Image: "C:\\Python311\\python.exe"
+      CommandLine: "python.exe -m strix.agent --scope internal"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      CurrentDirectory: "C:\\tools\\strix"
+      User: "LAB\\lab-operator"
+
+# --- Should NOT match ---
+
+- name: "Unrelated Python script with no framework keywords"
+  should_match: false
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T13:00:00.000Z"
+      Image: "C:\\Python311\\python.exe"
+      CommandLine: "python.exe manage.py runserver"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      CurrentDirectory: "C:\\projects\\webapp"
+      User: "LAB\\lab-developer"
+
+- name: "Legitimate security tool without agent keywords"
+  should_match: false
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T14:00:00.000Z"
+      Image: "C:\\tools\\nmap\\nmap.exe"
+      CommandLine: "nmap -sV 10.0.2.0/24"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      CurrentDirectory: "C:\\tools\\nmap"
+      User: "LAB\\lab-pentester"

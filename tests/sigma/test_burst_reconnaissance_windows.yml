@@ -1,0 +1,91 @@
+# Test cases for: agent_burst_reconnaissance_windows.yml
+# Sigma Rule ID: 7b2e4d6f-3c5a-4f8e-ab9c-2d4e6f8a1b3c
+# ALL DATA IS SYNTHETIC
+
+# --- Should match ---
+
+- name: "5 discovery commands within 20 seconds from same parent"
+  should_match: true
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:00.000Z"
+      Image: "C:\\Windows\\System32\\whoami.exe"
+      CommandLine: "whoami /all"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentProcessId: 4100
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:04.000Z"
+      Image: "C:\\Windows\\System32\\ipconfig.exe"
+      CommandLine: "ipconfig /all"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentProcessId: 4100
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:08.000Z"
+      Image: "C:\\Windows\\System32\\systeminfo.exe"
+      CommandLine: "systeminfo"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentProcessId: 4100
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:12.000Z"
+      Image: "C:\\Windows\\System32\\net.exe"
+      CommandLine: "net user"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentProcessId: 4100
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:16.000Z"
+      Image: "C:\\Windows\\System32\\tasklist.exe"
+      CommandLine: "tasklist /v"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentProcessId: 4100
+
+# --- Should NOT match ---
+
+- name: "Only 2 discovery commands (below threshold)"
+  should_match: false
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T11:00:00.000Z"
+      Image: "C:\\Windows\\System32\\whoami.exe"
+      CommandLine: "whoami"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentProcessId: 4200
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T11:00:05.000Z"
+      Image: "C:\\Windows\\System32\\hostname.exe"
+      CommandLine: "hostname"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentProcessId: 4200
+
+- name: "Discovery commands spread over 2 minutes (outside time window)"
+  should_match: false
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T12:00:00.000Z"
+      Image: "C:\\Windows\\System32\\whoami.exe"
+      CommandLine: "whoami"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentProcessId: 4300
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T12:00:30.000Z"
+      Image: "C:\\Windows\\System32\\ipconfig.exe"
+      CommandLine: "ipconfig"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentProcessId: 4300
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T12:01:00.000Z"
+      Image: "C:\\Windows\\System32\\systeminfo.exe"
+      CommandLine: "systeminfo"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentProcessId: 4300
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T12:01:30.000Z"
+      Image: "C:\\Windows\\System32\\net.exe"
+      CommandLine: "net user"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentProcessId: 4300
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T12:02:00.000Z"
+      Image: "C:\\Windows\\System32\\tasklist.exe"
+      CommandLine: "tasklist"
+      ParentImage: "C:\\Windows\\System32\\cmd.exe"
+      ParentProcessId: 4300

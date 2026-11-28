@@ -1,0 +1,107 @@
+# Test cases for: agent_burst_reconnaissance_linux.yml
+# Sigma Rule ID: 9c3f5e7a-4d6b-4a9f-bc1d-3e5f7a9b2c4d
+# ALL DATA IS SYNTHETIC
+
+# --- Should match ---
+
+- name: "6 Linux discovery commands in 15 seconds from same parent"
+  should_match: true
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:00.000Z"
+      Image: "/usr/bin/id"
+      CommandLine: "id"
+      ParentImage: "/bin/bash"
+      ParentProcessId: 2200
+      User: "lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:02.500Z"
+      Image: "/usr/bin/uname"
+      CommandLine: "uname -a"
+      ParentImage: "/bin/bash"
+      ParentProcessId: 2200
+      User: "lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:05.000Z"
+      Image: "/usr/bin/hostname"
+      CommandLine: "hostname"
+      ParentImage: "/bin/bash"
+      ParentProcessId: 2200
+      User: "lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:07.500Z"
+      Image: "/usr/sbin/ifconfig"
+      CommandLine: "ifconfig"
+      ParentImage: "/bin/bash"
+      ParentProcessId: 2200
+      User: "lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:10.000Z"
+      Image: "/usr/bin/ps"
+      CommandLine: "ps aux"
+      ParentImage: "/bin/bash"
+      ParentProcessId: 2200
+      User: "lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:12.500Z"
+      Image: "/usr/bin/ss"
+      CommandLine: "ss -tlnp"
+      ParentImage: "/bin/bash"
+      ParentProcessId: 2200
+      User: "lab-operator"
+
+- name: "3 reads of sensitive files in 5 seconds"
+  should_match: true
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:05:00.000Z"
+      Image: "/usr/bin/cat"
+      CommandLine: "cat /etc/passwd"
+      ParentImage: "/bin/bash"
+      ParentProcessId: 2300
+      User: "lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:05:02.000Z"
+      Image: "/usr/bin/cat"
+      CommandLine: "cat /etc/shadow"
+      ParentImage: "/bin/bash"
+      ParentProcessId: 2300
+      User: "lab-operator"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:05:04.000Z"
+      Image: "/usr/bin/cat"
+      CommandLine: "cat /etc/hosts"
+      ParentImage: "/bin/bash"
+      ParentProcessId: 2300
+      User: "lab-operator"
+
+# --- Should NOT match ---
+
+- name: "Only 2 Linux commands (below threshold)"
+  should_match: false
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T11:00:00.000Z"
+      Image: "/usr/bin/id"
+      CommandLine: "id"
+      ParentImage: "/bin/bash"
+      ParentProcessId: 2400
+      User: "lab-pentester"
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T11:00:15.000Z"
+      Image: "/usr/bin/uname"
+      CommandLine: "uname -a"
+      ParentImage: "/bin/bash"
+      ParentProcessId: 2400
+      User: "lab-pentester"
+
+- name: "Non-discovery command (gcc build)"
+  should_match: false
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T12:00:00.000Z"
+      Image: "/usr/bin/gcc"
+      CommandLine: "gcc -o hello hello.c"
+      ParentImage: "/bin/bash"
+      ParentProcessId: 2500
+      User: "lab-developer"

@@ -1,0 +1,67 @@
+# Test cases for: agent_python_shell_tool_chain_linux.yml
+# Sigma Rule ID: 1d3f5a7b-2e4c-4b6d-cd8e-1f3a5b7c9d2e
+# ALL DATA IS SYNTHETIC
+
+# --- Should match ---
+
+- name: "Python -> bash -> nmap chain"
+  should_match: true
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:00:00.000Z"
+      Image: "/usr/bin/nmap"
+      CommandLine: "nmap -sV 10.0.2.0/24"
+      ParentImage: "/bin/bash"
+      ParentCommandLine: "bash -c python3 -m strix.tools.scanner"
+      ParentProcessId: 3300
+      User: "lab-operator"
+
+- name: "Python -> sh -> curl chain"
+  should_match: true
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:05:00.000Z"
+      Image: "/usr/bin/curl"
+      CommandLine: "curl http://10.0.2.10:8080/api/status"
+      ParentImage: "/bin/sh"
+      ParentCommandLine: "sh -c python3 agent.py --exec"
+      ParentProcessId: 3400
+      User: "lab-operator"
+
+- name: "Python -> bash -> id chain"
+  should_match: true
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T10:10:00.000Z"
+      Image: "/usr/bin/id"
+      CommandLine: "id"
+      ParentImage: "/bin/bash"
+      ParentCommandLine: "bash -c python3 -m hexstrike.agent"
+      ParentProcessId: 3500
+      User: "lab-operator"
+
+# --- Should NOT match ---
+
+- name: "Bash -> curl without Python ancestor"
+  should_match: false
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T11:00:00.000Z"
+      Image: "/usr/bin/curl"
+      CommandLine: "curl https://example.com"
+      ParentImage: "/bin/bash"
+      ParentCommandLine: "bash"
+      ParentProcessId: 4400
+      User: "lab-pentester"
+
+- name: "Python -> python (no shell intermediary, not a tool)"
+  should_match: false
+  events:
+    - EventType: ProcessCreate
+      UtcTime: "2024-11-15T12:00:00.000Z"
+      Image: "/usr/bin/python3"
+      CommandLine: "python3 helper.py"
+      ParentImage: "/usr/bin/python3"
+      ParentCommandLine: "python3 main.py"
+      ParentProcessId: 5500
+      User: "lab-developer"
