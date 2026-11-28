@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env
+
+# Environment variables and secrets
+.env
+.env.local
+.env.*
+!.env.example
+
+# Lab data exports (keep only sanitised samples)
+data/exports/
+data/raw/
+*.evtx
+!samples/**/*.evtx
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_metadata/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+.classpath
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Wazuh and Sysmon local configs (may contain lab-specific paths)
+ossec.conf
+sysmonconfig-local.xml
+
+# Logs generated during analysis
+*.log
+analysis/output/
