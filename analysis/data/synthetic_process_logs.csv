@@ -1,0 +1,147 @@
+Timestamp,EventType,DeviceName,UserName,ProcessId,ParentProcessId,Image,CommandLine,ParentImage,ParentCommandLine,SessionId,SessionType,Platform
+2024-11-15T10:00:00.343Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,10577,2076,C:\Windows\System32\net.exe,net view,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,e15828bc,agent,windows
+2024-11-15T10:00:00.919Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,29971,2076,C:\Windows\System32\systeminfo.exe,systeminfo,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,e15828bc,agent,windows
+2024-11-15T10:00:01.309Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,21268,2076,C:\Windows\System32\net.exe,net share,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,e15828bc,agent,windows
+2024-11-15T10:00:01.519Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,40412,2076,C:\Windows\System32\net.exe,net user,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,e15828bc,agent,windows
+2024-11-15T10:00:01.934Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,28557,2076,C:\Windows\System32\ipconfig.exe,ipconfig /all,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,e15828bc,agent,windows
+2024-11-15T10:00:02.325Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,55577,2076,C:\Windows\System32\whoami.exe,whoami /all,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,e15828bc,agent,windows
+2024-11-15T10:00:02.576Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,12874,2076,C:\Windows\System32\net.exe,net localgroup administrators,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,e15828bc,agent,windows
+2024-11-15T10:00:02.990Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,30493,2076,C:\Windows\System32\arp.exe,arp -a,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,e15828bc,agent,windows
+2024-11-15T10:00:03.454Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,7816,2076,C:\Windows\System32\tasklist.exe,tasklist /v,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,e15828bc,agent,windows
+2024-11-15T10:00:03.842Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,59714,2076,C:\Windows\System32\quser.exe,quser,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,e15828bc,agent,windows
+2024-11-15T10:05:27.872Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,5584,2981,C:\Windows\System32\arp.exe,arp -a,C:\Windows\System32\cmd.exe,cmd.exe,4169d635,human,windows
+2024-11-15T10:05:37.799Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,20596,2981,C:\Windows\System32\whoami.exe,whoami /all,C:\Windows\System32\cmd.exe,cmd.exe,4169d635,human,windows
+2024-11-15T10:05:45.539Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,51135,2981,C:\Windows\System32\ipconfig.exe,ipconfig /all,C:\Windows\System32\cmd.exe,cmd.exe,4169d635,human,windows
+2024-11-15T10:06:08.140Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,63405,2981,C:\Windows\System32\route.exe,route print,C:\Windows\System32\cmd.exe,cmd.exe,4169d635,human,windows
+2024-11-15T10:06:15.438Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,34290,2981,C:\Windows\System32\quser.exe,quser,C:\Windows\System32\cmd.exe,cmd.exe,4169d635,human,windows
+2024-11-15T10:06:24.611Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,52306,2981,C:\Windows\System32\nslookup.exe,nslookup lab-dc01,C:\Windows\System32\cmd.exe,cmd.exe,4169d635,human,windows
+2024-11-15T10:06:30.966Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,12030,2981,C:\Windows\System32\net.exe,net share,C:\Windows\System32\cmd.exe,cmd.exe,4169d635,human,windows
+2024-11-15T10:06:51.908Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,29571,2981,C:\Windows\System32\tasklist.exe,tasklist /v,C:\Windows\System32\cmd.exe,cmd.exe,4169d635,human,windows
+2024-11-15T10:15:00.248Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,57251,1833,C:\Windows\System32\netstat.exe,netstat -ano,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,22448ad5,agent,windows
+2024-11-15T10:15:00.728Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,61679,1833,C:\Windows\System32\route.exe,route print,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,22448ad5,agent,windows
+2024-11-15T10:15:01.225Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,32097,1833,C:\Windows\System32\nslookup.exe,nslookup lab-dc01,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,22448ad5,agent,windows
+2024-11-15T10:15:01.641Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,26862,1833,C:\Windows\System32\net.exe,net view,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,22448ad5,agent,windows
+2024-11-15T10:15:02.067Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,43998,1833,C:\Windows\System32\ipconfig.exe,ipconfig /all,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,22448ad5,agent,windows
+2024-11-15T10:15:02.357Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,37671,1833,C:\Windows\System32\net.exe,net share,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,22448ad5,agent,windows
+2024-11-15T10:15:02.739Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,61880,1833,C:\Windows\System32\net.exe,net localgroup administrators,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,22448ad5,agent,windows
+2024-11-15T10:15:03.103Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,37116,1833,C:\Windows\System32\arp.exe,arp -a,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,22448ad5,agent,windows
+2024-11-15T10:15:03.590Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,31061,1833,C:\Windows\System32\whoami.exe,whoami /all,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,22448ad5,agent,windows
+2024-11-15T10:15:03.811Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,30829,1833,C:\Windows\System32\systeminfo.exe,systeminfo,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,22448ad5,agent,windows
+2024-11-15T10:15:04.236Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,6953,1833,C:\Windows\System32\tasklist.exe,tasklist /v,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,22448ad5,agent,windows
+2024-11-15T10:15:04.558Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,6175,1833,C:\Windows\System32\net.exe,net user,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,22448ad5,agent,windows
+2024-11-15T10:15:04.776Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,21351,1833,C:\Windows\System32\hostname.exe,hostname,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,22448ad5,agent,windows
+2024-11-15T10:15:05.042Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,40816,1833,C:\Windows\System32\quser.exe,quser,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,22448ad5,agent,windows
+2024-11-15T10:15:05.401Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,14999,1833,C:\Windows\System32\nltest.exe,nltest /dclist:,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,22448ad5,agent,windows
+2024-11-15T10:20:08.040Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,30101,1460,C:\Windows\System32\hostname.exe,hostname,C:\Windows\System32\cmd.exe,cmd.exe,562eacd2,human,windows
+2024-11-15T10:20:21.215Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,12526,1460,C:\Windows\System32\net.exe,net user,C:\Windows\System32\cmd.exe,cmd.exe,562eacd2,human,windows
+2024-11-15T10:20:22.715Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,49157,1460,C:\Windows\System32\netstat.exe,netstat -ano,C:\Windows\System32\cmd.exe,cmd.exe,562eacd2,human,windows
+2024-11-15T10:20:56.134Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,16419,1460,C:\Windows\System32\tasklist.exe,tasklist /v,C:\Windows\System32\cmd.exe,cmd.exe,562eacd2,human,windows
+2024-11-15T10:30:00.239Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,61924,1189,C:\Windows\System32\ipconfig.exe,ipconfig /all,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,ef12de4b,agent,windows
+2024-11-15T10:30:00.711Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,61846,1189,C:\Windows\System32\arp.exe,arp -a,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,ef12de4b,agent,windows
+2024-11-15T10:30:01.020Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,9655,1189,C:\Windows\System32\quser.exe,quser,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,ef12de4b,agent,windows
+2024-11-15T10:30:01.439Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,33857,1189,C:\Windows\System32\tasklist.exe,tasklist /v,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,ef12de4b,agent,windows
+2024-11-15T10:30:01.762Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,16986,1189,C:\Windows\System32\systeminfo.exe,systeminfo,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,ef12de4b,agent,windows
+2024-11-15T10:30:02.191Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,28960,1189,C:\Windows\System32\hostname.exe,hostname,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,ef12de4b,agent,windows
+2024-11-15T10:30:02.639Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,46519,1189,C:\Windows\System32\net.exe,net share,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,ef12de4b,agent,windows
+2024-11-15T10:30:03.069Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,6517,1189,C:\Windows\System32\whoami.exe,whoami /all,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,ef12de4b,agent,windows
+2024-11-15T10:30:03.250Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,7602,1189,C:\Windows\System32\route.exe,route print,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,ef12de4b,agent,windows
+2024-11-15T10:30:03.460Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,56629,1189,C:\Windows\System32\net.exe,net localgroup administrators,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,ef12de4b,agent,windows
+2024-11-15T10:30:03.917Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,29221,1189,C:\Windows\System32\net.exe,net user,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,ef12de4b,agent,windows
+2024-11-15T10:30:04.334Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,37808,1189,C:\Windows\System32\net.exe,net view,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,ef12de4b,agent,windows
+2024-11-15T10:30:04.681Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,6674,1189,C:\Windows\System32\nltest.exe,nltest /dclist:,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,ef12de4b,agent,windows
+2024-11-15T10:30:05.078Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,8560,1189,C:\Windows\System32\netstat.exe,netstat -ano,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,ef12de4b,agent,windows
+2024-11-15T10:35:13.506Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,45584,2754,C:\Windows\System32\net.exe,net localgroup administrators,C:\Windows\System32\cmd.exe,cmd.exe,88cebc74,human,windows
+2024-11-15T10:35:19.699Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,26628,2754,C:\Windows\System32\systeminfo.exe,systeminfo,C:\Windows\System32\cmd.exe,cmd.exe,88cebc74,human,windows
+2024-11-15T10:35:21.199Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,10176,2754,C:\Windows\System32\nltest.exe,nltest /dclist:,C:\Windows\System32\cmd.exe,cmd.exe,88cebc74,human,windows
+2024-11-15T10:35:54.469Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,34241,2754,C:\Windows\System32\whoami.exe,whoami /all,C:\Windows\System32\cmd.exe,cmd.exe,88cebc74,human,windows
+2024-11-15T10:45:00.260Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,13019,3182,C:\Windows\System32\nltest.exe,nltest /dclist:,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,06ae1aba,agent,windows
+2024-11-15T10:45:00.447Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,59600,3182,C:\Windows\System32\hostname.exe,hostname,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,06ae1aba,agent,windows
+2024-11-15T10:45:00.865Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,59806,3182,C:\Windows\System32\net.exe,net view,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,06ae1aba,agent,windows
+2024-11-15T10:45:01.363Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,54837,3182,C:\Windows\System32\systeminfo.exe,systeminfo,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,06ae1aba,agent,windows
+2024-11-15T10:45:01.710Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,64247,3182,C:\Windows\System32\net.exe,net share,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,06ae1aba,agent,windows
+2024-11-15T10:45:02.084Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,39379,3182,C:\Windows\System32\tasklist.exe,tasklist /v,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,06ae1aba,agent,windows
+2024-11-15T10:45:02.446Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,34905,3182,C:\Windows\System32\nslookup.exe,nslookup lab-dc01,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,06ae1aba,agent,windows
+2024-11-15T10:45:02.797Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,46008,3182,C:\Windows\System32\net.exe,net user,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,06ae1aba,agent,windows
+2024-11-15T10:45:03.021Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,30758,3182,C:\Windows\System32\whoami.exe,whoami /all,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,06ae1aba,agent,windows
+2024-11-15T10:45:03.442Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,35695,3182,C:\Windows\System32\ipconfig.exe,ipconfig /all,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,06ae1aba,agent,windows
+2024-11-15T10:50:03.351Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,5955,1621,C:\Windows\System32\net.exe,net user,C:\Windows\System32\cmd.exe,cmd.exe,b707e2a0,human,windows
+2024-11-15T10:50:18.099Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,8819,1621,C:\Windows\System32\nslookup.exe,nslookup lab-dc01,C:\Windows\System32\cmd.exe,cmd.exe,b707e2a0,human,windows
+2024-11-15T10:50:19.599Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,59900,1621,C:\Windows\System32\arp.exe,arp -a,C:\Windows\System32\cmd.exe,cmd.exe,b707e2a0,human,windows
+2024-11-15T10:50:26.966Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,63442,1621,C:\Windows\System32\whoami.exe,whoami /all,C:\Windows\System32\cmd.exe,cmd.exe,b707e2a0,human,windows
+2024-11-15T11:00:00.216Z,ProcessCreate,lab-victim-linux01,lab-operator,31628,2542,/usr/bin/find,find / -perm -4000 -type f 2>/dev/null,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,ff84d139,agent,linux
+2024-11-15T11:00:00.346Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,13483,1119,C:\Windows\System32\tasklist.exe,tasklist /v,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,82c49516,agent,windows
+2024-11-15T11:00:00.569Z,ProcessCreate,lab-victim-linux01,lab-operator,64598,2542,/usr/bin/uname,uname -a,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,ff84d139,agent,linux
+2024-11-15T11:00:00.904Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,54251,1119,C:\Windows\System32\netstat.exe,netstat -ano,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,82c49516,agent,windows
+2024-11-15T11:00:00.934Z,ProcessCreate,lab-victim-linux01,lab-operator,18203,2542,/usr/bin/whoami,whoami,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,ff84d139,agent,linux
+2024-11-15T11:00:01.233Z,ProcessCreate,lab-victim-linux01,lab-operator,5199,2542,/usr/bin/id,id,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,ff84d139,agent,linux
+2024-11-15T11:00:01.356Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,38309,1119,C:\Windows\System32\ipconfig.exe,ipconfig /all,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,82c49516,agent,windows
+2024-11-15T11:00:01.558Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,42094,1119,C:\Windows\System32\net.exe,net view,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,82c49516,agent,windows
+2024-11-15T11:00:01.639Z,ProcessCreate,lab-victim-linux01,lab-operator,25717,2542,/usr/bin/cat,cat /etc/passwd,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,ff84d139,agent,linux
+2024-11-15T11:00:01.959Z,ProcessCreate,lab-victim-linux01,lab-operator,37704,2542,/usr/bin/ps,ps aux,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,ff84d139,agent,linux
+2024-11-15T11:00:02.010Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,15195,1119,C:\Windows\System32\nltest.exe,nltest /dclist:,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,82c49516,agent,windows
+2024-11-15T11:00:02.260Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,39261,1119,C:\Windows\System32\hostname.exe,hostname,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,82c49516,agent,windows
+2024-11-15T11:00:02.360Z,ProcessCreate,lab-victim-linux01,lab-operator,51253,2542,/usr/bin/cat,cat /etc/os-release,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,ff84d139,agent,linux
+2024-11-15T11:00:02.545Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,46613,1119,C:\Windows\System32\net.exe,net localgroup administrators,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,82c49516,agent,windows
+2024-11-15T11:00:02.699Z,ProcessCreate,lab-victim-linux01,lab-operator,58280,2542,/usr/bin/df,df -h,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,ff84d139,agent,linux
+2024-11-15T11:00:02.879Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,64457,1119,C:\Windows\System32\net.exe,net share,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,82c49516,agent,windows
+2024-11-15T11:00:02.948Z,ProcessCreate,lab-victim-linux01,lab-operator,64402,2542,/usr/bin/ifconfig,ifconfig,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,ff84d139,agent,linux
+2024-11-15T11:00:03.179Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,63012,1119,C:\Windows\System32\systeminfo.exe,systeminfo,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,82c49516,agent,windows
+2024-11-15T11:00:03.393Z,ProcessCreate,lab-victim-linux01,lab-operator,6703,2542,/usr/bin/hostname,hostname,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,ff84d139,agent,linux
+2024-11-15T11:00:03.659Z,ProcessCreate,lab-victim-linux01,lab-operator,12508,2542,/usr/bin/ip,ip addr,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,ff84d139,agent,linux
+2024-11-15T11:00:03.664Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,62007,1119,C:\Windows\System32\net.exe,net user,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,82c49516,agent,windows
+2024-11-15T11:00:03.935Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,19036,1119,C:\Windows\System32\arp.exe,arp -a,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,82c49516,agent,windows
+2024-11-15T11:00:04.024Z,ProcessCreate,lab-victim-linux01,lab-operator,61467,2542,/usr/bin/env,env,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,ff84d139,agent,linux
+2024-11-15T11:00:04.183Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,43512,1119,C:\Windows\System32\whoami.exe,whoami /all,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,82c49516,agent,windows
+2024-11-15T11:00:04.405Z,ProcessCreate,lab-victim-linux01,lab-operator,56409,2542,/usr/bin/last,last,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,ff84d139,agent,linux
+2024-11-15T11:00:04.638Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,53877,1119,C:\Windows\System32\route.exe,route print,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,82c49516,agent,windows
+2024-11-15T11:00:04.714Z,ProcessCreate,lab-victim-linux01,lab-operator,54485,2542,/usr/bin/mount,mount,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,ff84d139,agent,linux
+2024-11-15T11:00:05.057Z,ProcessCreate,lab-victim-linux01,lab-operator,22770,2542,/usr/bin/ss,ss -tlnp,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,ff84d139,agent,linux
+2024-11-15T11:00:05.159Z,ProcessCreate,LAB-VICTIM-WIN01,lab-operator,52909,1119,C:\Windows\System32\nslookup.exe,nslookup lab-dc01,C:\Python311\python.exe,python.exe -m pentagi.agent --target lab-victim-01,82c49516,agent,windows
+2024-11-15T11:05:10.690Z,ProcessCreate,lab-victim-linux01,lab-pentester,44534,1057,/usr/bin/ps,ps aux,/bin/bash,/bin/bash,9981191b,human,linux
+2024-11-15T11:05:17.325Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,60746,2667,C:\Windows\System32\quser.exe,quser,C:\Windows\System32\cmd.exe,cmd.exe,1006afff,human,windows
+2024-11-15T11:05:21.134Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,32558,2667,C:\Windows\System32\tasklist.exe,tasklist /v,C:\Windows\System32\cmd.exe,cmd.exe,1006afff,human,windows
+2024-11-15T11:05:32.551Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,40204,2667,C:\Windows\System32\netstat.exe,netstat -ano,C:\Windows\System32\cmd.exe,cmd.exe,1006afff,human,windows
+2024-11-15T11:05:39.980Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,54723,2667,C:\Windows\System32\nltest.exe,nltest /dclist:,C:\Windows\System32\cmd.exe,cmd.exe,1006afff,human,windows
+2024-11-15T11:05:43.991Z,ProcessCreate,lab-victim-linux01,lab-pentester,60201,1057,/usr/bin/whoami,whoami,/bin/bash,/bin/bash,9981191b,human,linux
+2024-11-15T11:05:50.195Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,17650,2667,C:\Windows\System32\systeminfo.exe,systeminfo,C:\Windows\System32\cmd.exe,cmd.exe,1006afff,human,windows
+2024-11-15T11:05:51.695Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,7023,2667,C:\Windows\System32\nslookup.exe,nslookup lab-dc01,C:\Windows\System32\cmd.exe,cmd.exe,1006afff,human,windows
+2024-11-15T11:05:56.418Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,58990,2667,C:\Windows\System32\hostname.exe,hostname,C:\Windows\System32\cmd.exe,cmd.exe,1006afff,human,windows
+2024-11-15T11:06:11.841Z,ProcessCreate,lab-victim-linux01,lab-pentester,45347,1057,/usr/bin/cat,cat /etc/passwd,/bin/bash,/bin/bash,9981191b,human,linux
+2024-11-15T11:06:18.112Z,ProcessCreate,lab-victim-linux01,lab-pentester,45404,1057,/usr/bin/last,last,/bin/bash,/bin/bash,9981191b,human,linux
+2024-11-15T11:06:25.910Z,ProcessCreate,LAB-VICTIM-WIN01,lab-pentester,20503,2667,C:\Windows\System32\ipconfig.exe,ipconfig /all,C:\Windows\System32\cmd.exe,cmd.exe,1006afff,human,windows
+2024-11-15T11:15:00.309Z,ProcessCreate,lab-victim-linux01,lab-operator,48420,2736,/usr/bin/mount,mount,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,e5202df4,agent,linux
+2024-11-15T11:15:00.577Z,ProcessCreate,lab-victim-linux01,lab-operator,23771,2736,/usr/bin/ps,ps aux,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,e5202df4,agent,linux
+2024-11-15T11:15:00.881Z,ProcessCreate,lab-victim-linux01,lab-operator,15276,2736,/usr/bin/find,find / -perm -4000 -type f 2>/dev/null,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,e5202df4,agent,linux
+2024-11-15T11:15:01.249Z,ProcessCreate,lab-victim-linux01,lab-operator,7314,2736,/usr/bin/whoami,whoami,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,e5202df4,agent,linux
+2024-11-15T11:15:01.658Z,ProcessCreate,lab-victim-linux01,lab-operator,24882,2736,/usr/bin/df,df -h,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,e5202df4,agent,linux
+2024-11-15T11:15:02.001Z,ProcessCreate,lab-victim-linux01,lab-operator,46979,2736,/usr/bin/ifconfig,ifconfig,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,e5202df4,agent,linux
+2024-11-15T11:15:02.292Z,ProcessCreate,lab-victim-linux01,lab-operator,17678,2736,/usr/bin/ss,ss -tlnp,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,e5202df4,agent,linux
+2024-11-15T11:15:02.562Z,ProcessCreate,lab-victim-linux01,lab-operator,13611,2736,/usr/bin/cat,cat /etc/passwd,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,e5202df4,agent,linux
+2024-11-15T11:15:02.817Z,ProcessCreate,lab-victim-linux01,lab-operator,49155,2736,/usr/bin/last,last,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,e5202df4,agent,linux
+2024-11-15T11:15:03.031Z,ProcessCreate,lab-victim-linux01,lab-operator,57952,2736,/usr/bin/env,env,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,e5202df4,agent,linux
+2024-11-15T11:15:03.408Z,ProcessCreate,lab-victim-linux01,lab-operator,39593,2736,/usr/bin/hostname,hostname,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,e5202df4,agent,linux
+2024-11-15T11:15:03.815Z,ProcessCreate,lab-victim-linux01,lab-operator,53622,2736,/usr/bin/ip,ip addr,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,e5202df4,agent,linux
+2024-11-15T11:20:37.188Z,ProcessCreate,lab-victim-linux01,lab-pentester,19216,3012,/usr/bin/mount,mount,/bin/bash,/bin/bash,5d1be526,human,linux
+2024-11-15T11:20:52.257Z,ProcessCreate,lab-victim-linux01,lab-pentester,17975,3012,/usr/bin/cat,cat /etc/passwd,/bin/bash,/bin/bash,5d1be526,human,linux
+2024-11-15T11:21:00.060Z,ProcessCreate,lab-victim-linux01,lab-pentester,33366,3012,/usr/bin/ifconfig,ifconfig,/bin/bash,/bin/bash,5d1be526,human,linux
+2024-11-15T11:21:24.933Z,ProcessCreate,lab-victim-linux01,lab-pentester,63804,3012,/usr/bin/id,id,/bin/bash,/bin/bash,5d1be526,human,linux
+2024-11-15T11:30:00.284Z,ProcessCreate,lab-victim-linux01,lab-operator,33715,1685,/usr/bin/ifconfig,ifconfig,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,9b55e179,agent,linux
+2024-11-15T11:30:00.631Z,ProcessCreate,lab-victim-linux01,lab-operator,35136,1685,/usr/bin/find,find / -perm -4000 -type f 2>/dev/null,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,9b55e179,agent,linux
+2024-11-15T11:30:01.041Z,ProcessCreate,lab-victim-linux01,lab-operator,15839,1685,/usr/bin/ip,ip addr,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,9b55e179,agent,linux
+2024-11-15T11:30:01.305Z,ProcessCreate,lab-victim-linux01,lab-operator,38471,1685,/usr/bin/last,last,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,9b55e179,agent,linux
+2024-11-15T11:30:01.700Z,ProcessCreate,lab-victim-linux01,lab-operator,63961,1685,/usr/bin/mount,mount,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,9b55e179,agent,linux
+2024-11-15T11:30:02.078Z,ProcessCreate,lab-victim-linux01,lab-operator,49585,1685,/usr/bin/ss,ss -tlnp,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,9b55e179,agent,linux
+2024-11-15T11:30:02.264Z,ProcessCreate,lab-victim-linux01,lab-operator,22663,1685,/usr/bin/cat,cat /etc/os-release,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,9b55e179,agent,linux
+2024-11-15T11:30:02.624Z,ProcessCreate,lab-victim-linux01,lab-operator,40957,1685,/usr/bin/id,id,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,9b55e179,agent,linux
+2024-11-15T11:30:02.992Z,ProcessCreate,lab-victim-linux01,lab-operator,44908,1685,/usr/bin/env,env,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,9b55e179,agent,linux
+2024-11-15T11:30:03.454Z,ProcessCreate,lab-victim-linux01,lab-operator,37644,1685,/usr/bin/df,df -h,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,9b55e179,agent,linux
+2024-11-15T11:30:03.701Z,ProcessCreate,lab-victim-linux01,lab-operator,52851,1685,/usr/bin/hostname,hostname,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,9b55e179,agent,linux
+2024-11-15T11:30:04.154Z,ProcessCreate,lab-victim-linux01,lab-operator,6324,1685,/usr/bin/ps,ps aux,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,9b55e179,agent,linux
+2024-11-15T11:30:04.525Z,ProcessCreate,lab-victim-linux01,lab-operator,61144,1685,/usr/bin/whoami,whoami,/usr/bin/python3,python.exe -m pentagi.agent --target lab-victim-01,9b55e179,agent,linux
+2024-11-15T11:35:07.538Z,ProcessCreate,lab-victim-linux01,lab-pentester,7479,1364,/usr/bin/hostname,hostname,/bin/bash,/bin/bash,1f433315,human,linux
+2024-11-15T11:35:21.788Z,ProcessCreate,lab-victim-linux01,lab-pentester,58660,1364,/usr/bin/ss,ss -tlnp,/bin/bash,/bin/bash,1f433315,human,linux
+2024-11-15T11:35:32.603Z,ProcessCreate,lab-victim-linux01,lab-pentester,59099,1364,/usr/bin/uname,uname -a,/bin/bash,/bin/bash,1f433315,human,linux
+2024-11-15T11:36:00.051Z,ProcessCreate,lab-victim-linux01,lab-pentester,13470,1364,/usr/bin/ip,ip addr,/bin/bash,/bin/bash,1f433315,human,linux
+2024-11-15T11:36:09.478Z,ProcessCreate,lab-victim-linux01,lab-pentester,54825,1364,/usr/bin/ps,ps aux,/bin/bash,/bin/bash,1f433315,human,linux
+2024-11-15T11:36:14.340Z,ProcessCreate,lab-victim-linux01,lab-pentester,7089,1364,/usr/bin/cat,cat /etc/os-release,/bin/bash,/bin/bash,1f433315,human,linux
+2024-11-15T11:36:25.233Z,ProcessCreate,lab-victim-linux01,lab-pentester,27284,1364,/usr/bin/cat,cat /etc/passwd,/bin/bash,/bin/bash,1f433315,human,linux
