@@ -1,0 +1,46 @@
+// Title: Broad Multi-Category Enumeration Suggesting Automated Agent Recon
+// Sigma Rule ID: 9c2e4f6a-1d3b-4a5c-bc7d-9e1f3a5b7c9d
+// ATT&CK: T1046, T1082, T1083, T1087, T1135
+// Description: Detects execution of discovery commands spanning multiple ATT&CK
+//   Discovery sub-techniques within 60 seconds from the same parent process.
+// Data source: Microsoft Sentinel - DeviceProcessEvents
+
+let SystemDiscovery = dynamic(["systeminfo.exe", "hostname.exe"]);
+let UserDiscovery = dynamic(["whoami.exe"]);
+let NetworkDiscovery = dynamic(["ipconfig.exe", "netstat.exe", "arp.exe", "route.exe", "nslookup.exe"]);
+let NetCommands = dynamic(["net.exe", "net1.exe"]);
+DeviceProcessEvents
+| where Timestamp > ago(1h)
+| extend Category = case(
+    FileName in~ (SystemDiscovery), "system",
+    FileName in~ (UserDiscovery), "user",
+    FileName in~ (NetworkDiscovery), "network",
+    FileName in~ (NetCommands) and (ProcessCommandLine has "user" or ProcessCommandLine has "localgroup"), "user",
+    FileName in~ (NetCommands) and (ProcessCommandLine has "share" or ProcessCommandLine has "view"), "share",
+    ""
+)
+| where Category != ""
+| summarize
+    CommandCount = count(),
+    Categories = make_set(Category),
+    CategoryCount = dcount(Category),
+    Commands = make_list(ProcessCommandLine, 20),
+    FirstSeen = min(Timestamp),
+    LastSeen = max(Timestamp)
+    by InitiatingProcessId, InitiatingProcessFileName, DeviceName,
+       AccountName, bin(Timestamp, 60s)
+| where CommandCount > 5 and CategoryCount >= 3
+| extend DurationSeconds = datetime_diff('second', LastSeen, FirstSeen)
+| project
+    DeviceName,
+    AccountName,
+    InitiatingProcessFileName,
+    InitiatingProcessId,
+    CommandCount,
+    CategoryCount,
+    Categories,
+    DurationSeconds,
+    Commands,
+    FirstSeen,
+    LastSeen
+| sort by CategoryCount desc, CommandCount desc

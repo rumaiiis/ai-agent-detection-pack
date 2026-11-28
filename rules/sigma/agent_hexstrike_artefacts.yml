@@ -1,0 +1,50 @@
+title: HexStrike Framework Process and Command-Line Artefacts
+id: 7a9c2d4e-8b1f-4e3a-fa5b-7c9d2e4f6a8b
+status: experimental
+description: >
+    Detects process creation events with command-line arguments, file paths,
+    or module names associated with the HexStrike AI-driven offensive security
+    framework. HexStrike uses a task-based architecture with an LLM planner
+    and tool executor.
+references:
+    - https://github.com/hex-strike/hexstrike
+    - https://attack.mitre.org/techniques/T1059/006/
+author: Rumais PP
+date: 2024/11/29
+modified: 2024/11/29
+tags:
+    - attack.execution
+    - attack.t1059.006
+    - detection.ai_agent
+    - detection.framework_artefact
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_cmdline:
+        CommandLine|contains:
+            - 'hexstrike'
+            - 'hex_strike'
+            - 'hex-strike'
+    selection_module:
+        CommandLine|contains:
+            - 'hexstrike.core'
+            - 'hexstrike.agent'
+            - 'hexstrike.tools'
+            - 'hexstrike.planner'
+    selection_workdir:
+        CurrentDirectory|contains:
+            - 'hexstrike'
+            - 'HexStrike'
+    condition: selection_cmdline or selection_module or selection_workdir
+fields:
+    - CommandLine
+    - ParentCommandLine
+    - ParentImage
+    - CurrentDirectory
+    - User
+    - UtcTime
+falsepositives:
+    - Legitimate authorised penetration testing using HexStrike
+    - Security research in controlled lab environments
+level: high

@@ -1,0 +1,38 @@
+// Title: Rapid Sequential Command Execution Suggesting Agent Automation
+// Sigma Rule ID: 8a1f3c5e-2b4d-4e6f-9a8b-1c3d5e7f9a2b
+// ATT&CK: T1059 (Command and Scripting Interpreter)
+// Description: Detects multiple process creation events from the same parent
+//   process within a very short time window, indicating possible LLM-driven
+//   agent framework activity.
+// Data source: Microsoft Sentinel - SecurityEvent or DeviceProcessEvents
+
+DeviceProcessEvents
+| where Timestamp > ago(1h)
+| where InitiatingProcessFileName in~ (
+    "python.exe", "python3.exe", "node.exe",
+    "cmd.exe", "powershell.exe", "pwsh.exe",
+    "bash.exe", "wsl.exe"
+)
+| summarize
+    CommandCount = count(),
+    Commands = make_list(ProcessCommandLine, 20),
+    FirstSeen = min(Timestamp),
+    LastSeen = max(Timestamp),
+    DistinctProcesses = dcount(FileName)
+    by InitiatingProcessId, InitiatingProcessFileName, DeviceName,
+       AccountName, bin(Timestamp, 10s)
+| where CommandCount > 5
+| extend DurationSeconds = datetime_diff('second', LastSeen, FirstSeen)
+| where DurationSeconds <= 10
+| project
+    DeviceName,
+    AccountName,
+    InitiatingProcessFileName,
+    InitiatingProcessId,
+    CommandCount,
+    DurationSeconds,
+    DistinctProcesses,
+    Commands,
+    FirstSeen,
+    LastSeen
+| sort by CommandCount desc

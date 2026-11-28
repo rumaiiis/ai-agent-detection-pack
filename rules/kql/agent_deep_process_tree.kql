@@ -1,0 +1,27 @@
+// Title: Deep Process Tree with Interpreter Root Suggesting Agent Orchestration
+// Sigma Rule ID: 4d6f8a1b-5e7c-4b9d-cd2e-4f6a8b1c3d5e
+// ATT&CK: T1059.001, T1059.006
+// Description: Detects deeply nested process trees rooted at a scripting
+//   interpreter, characteristic of AI agent frameworks.
+// Data source: Microsoft Sentinel - DeviceProcessEvents
+
+let Shells = dynamic(["cmd.exe", "powershell.exe", "pwsh.exe", "bash.exe"]);
+let Tools = dynamic([
+    "whoami.exe", "ipconfig.exe", "net.exe", "net1.exe", "systeminfo.exe",
+    "nmap.exe", "curl.exe", "certutil.exe", "powershell.exe", "cmd.exe"
+]);
+DeviceProcessEvents
+| where Timestamp > ago(1h)
+| where FileName in~ (Tools)
+| where InitiatingProcessFileName in~ (Shells)
+| where InitiatingProcessCommandLine has_any ("python", "node", "ruby")
+| project
+    DeviceName,
+    AccountName,
+    FileName,
+    ProcessCommandLine,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    InitiatingProcessId,
+    Timestamp
+| sort by DeviceName, InitiatingProcessId, Timestamp asc

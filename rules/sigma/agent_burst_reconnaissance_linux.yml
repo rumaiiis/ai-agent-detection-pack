@@ -1,0 +1,68 @@
+title: Burst Reconnaissance Commands on Linux Indicating Automated Discovery
+id: 9c3f5e7a-4d6b-4a9f-bc1d-3e5f7a9b2c4d
+status: experimental
+description: >
+    Detects rapid execution of multiple Linux discovery commands within a short
+    window. AI agent frameworks running on Linux hosts perform broad enumeration
+    using standard utilities like id, uname, cat /etc/passwd, ifconfig, and ss,
+    issuing them faster than a human operator would.
+references:
+    - https://attack.mitre.org/tactics/TA0007/
+    - https://attack.mitre.org/techniques/T1082/
+    - https://attack.mitre.org/techniques/T1083/
+author: Rumais PP
+date: 2024/11/29
+modified: 2024/11/29
+tags:
+    - attack.discovery
+    - attack.t1082
+    - attack.t1083
+    - attack.t1087.001
+    - attack.t1016
+    - detection.ai_agent
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        Image|endswith:
+            - '/id'
+            - '/whoami'
+            - '/uname'
+            - '/hostname'
+            - '/ifconfig'
+            - '/ip'
+            - '/ss'
+            - '/netstat'
+            - '/cat'
+            - '/ls'
+            - '/find'
+            - '/ps'
+            - '/w'
+            - '/last'
+            - '/df'
+            - '/mount'
+            - '/env'
+    selection_cat_sensitive:
+        Image|endswith: '/cat'
+        CommandLine|contains:
+            - '/etc/passwd'
+            - '/etc/shadow'
+            - '/etc/hosts'
+            - '/etc/crontab'
+            - '/etc/os-release'
+            - '/proc/'
+    timeframe: 30s
+    condition: selection | count() by ParentProcessId > 5 or selection_cat_sensitive | count() by ParentProcessId > 2
+fields:
+    - CommandLine
+    - ParentCommandLine
+    - ParentImage
+    - User
+    - UtcTime
+falsepositives:
+    - System inventory scripts
+    - Configuration management tools (Ansible, Puppet, Chef)
+    - Container health checks
+    - Automated compliance scanning
+level: high

@@ -1,0 +1,66 @@
+title: Python to Shell to Tool Chain on Linux Suggesting Agent Execution
+id: 1d3f5a7b-2e4c-4b6d-cd8e-1f3a5b7c9d2e
+status: experimental
+description: >
+    Detects process creation patterns on Linux where Python spawns a shell
+    which in turn executes reconnaissance or exploitation tools. This pattern
+    is characteristic of AI agent frameworks that use Python as the orchestration
+    layer and invoke system tools through subprocess or os.system calls.
+references:
+    - https://attack.mitre.org/techniques/T1059/004/
+    - https://attack.mitre.org/techniques/T1059/006/
+author: Rumais PP
+date: 2024/11/29
+modified: 2024/11/29
+tags:
+    - attack.execution
+    - attack.t1059.004
+    - attack.t1059.006
+    - detection.ai_agent
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_parent_shell:
+        ParentImage|endswith:
+            - '/bash'
+            - '/sh'
+            - '/dash'
+            - '/zsh'
+    selection_grandparent_python:
+        ParentCommandLine|contains:
+            - 'python'
+            - 'python3'
+    selection_tools:
+        Image|endswith:
+            - '/nmap'
+            - '/curl'
+            - '/wget'
+            - '/ssh'
+            - '/scp'
+            - '/netcat'
+            - '/nc'
+            - '/socat'
+            - '/id'
+            - '/whoami'
+            - '/uname'
+            - '/cat'
+            - '/find'
+            - '/grep'
+            - '/awk'
+            - '/sed'
+            - '/chmod'
+            - '/chown'
+    condition: selection_parent_shell and selection_grandparent_python and selection_tools
+fields:
+    - CommandLine
+    - ParentCommandLine
+    - ParentImage
+    - ParentProcessId
+    - User
+    - UtcTime
+falsepositives:
+    - Python-based automation and orchestration tools (Ansible, SaltStack)
+    - CI/CD pipeline workers
+    - Custom administration scripts written in Python
+level: medium

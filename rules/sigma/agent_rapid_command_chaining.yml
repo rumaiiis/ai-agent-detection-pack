@@ -1,0 +1,47 @@
+title: Rapid Sequential Command Execution Suggesting Agent Automation
+id: 8a1f3c5e-2b4d-4e6f-9a8b-1c3d5e7f9a2b
+status: experimental
+description: >
+    Detects multiple process creation events from the same parent process within
+    a very short time window, which may indicate an LLM-driven agent framework
+    executing commands in rapid succession rather than a human operator typing
+    them manually. Agent frameworks typically issue commands with sub-second
+    intervals and low variance in timing.
+references:
+    - https://github.com/agentic-security/papers
+    - https://attack.mitre.org/techniques/T1059/
+author: Rumais PP
+date: 2024/11/29
+modified: 2024/11/29
+tags:
+    - attack.execution
+    - attack.t1059
+    - detection.ai_agent
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        ParentImage|endswith:
+            - '\python.exe'
+            - '\python3.exe'
+            - '\node.exe'
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\bash.exe'
+            - '\wsl.exe'
+    timeframe: 10s
+    condition: selection | count(TargetFilename) by ParentProcessId > 5
+fields:
+    - CommandLine
+    - ParentCommandLine
+    - ParentProcessId
+    - User
+    - UtcTime
+falsepositives:
+    - CI/CD build pipelines executing multiple build steps
+    - Scripted administration tasks
+    - Software installation scripts
+    - Monitoring agents performing health checks
+level: medium

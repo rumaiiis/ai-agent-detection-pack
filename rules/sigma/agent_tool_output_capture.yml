@@ -1,0 +1,57 @@
+title: Rapid Temp File Creation and Read Suggesting Agent Output Capture
+id: 5e7a9b2c-6f8d-4c1e-de3f-5a7b9c2d4e6f
+status: experimental
+description: >
+    Detects patterns where temporary files are created and then read or deleted
+    within seconds, suggesting an AI agent framework capturing tool output to
+    files for LLM processing. Agent frameworks often redirect command output to
+    temporary files, read them back into the planning loop, and then clean up.
+references:
+    - https://attack.mitre.org/techniques/T1059/
+    - https://attack.mitre.org/techniques/T1074/001/
+author: Rumais PP
+date: 2024/11/29
+modified: 2024/11/29
+tags:
+    - attack.execution
+    - attack.t1059
+    - attack.collection
+    - attack.t1074.001
+    - detection.ai_agent
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection_create:
+        EventType: 'FileCreate'
+        TargetFilename|contains:
+            - '\Temp\tmp'
+            - '\Temp\agent_'
+            - '\Temp\output_'
+            - '\Temp\result_'
+            - '\AppData\Local\Temp\tmp'
+        TargetFilename|endswith:
+            - '.txt'
+            - '.json'
+            - '.log'
+            - '.out'
+    selection_parent:
+        Image|endswith:
+            - '\python.exe'
+            - '\python3.exe'
+            - '\node.exe'
+            - '\cmd.exe'
+            - '\powershell.exe'
+    timeframe: 5s
+    condition: selection_create and selection_parent | count(TargetFilename) by Image > 3
+fields:
+    - TargetFilename
+    - Image
+    - CommandLine
+    - User
+    - UtcTime
+falsepositives:
+    - Build systems creating intermediate output files
+    - Log rotation scripts
+    - Application installers unpacking temporary files
+level: low

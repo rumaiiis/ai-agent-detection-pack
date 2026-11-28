@@ -1,0 +1,61 @@
+title: Deep Process Tree with Interpreter Root Suggesting Agent Orchestration
+id: 4d6f8a1b-5e7c-4b9d-cd2e-4f6a8b1c3d5e
+status: experimental
+description: >
+    Detects deeply nested process trees rooted at a scripting interpreter, which
+    is characteristic of AI agent frameworks. These frameworks typically spawn
+    Python or Node.js as the orchestrator, which calls shells, which call tools,
+    creating trees four or more levels deep. Human operators rarely produce such
+    deep, consistent nesting.
+references:
+    - https://attack.mitre.org/techniques/T1059/
+    - https://attack.mitre.org/techniques/T1059/001/
+    - https://attack.mitre.org/techniques/T1059/006/
+author: Rumais PP
+date: 2024/11/29
+modified: 2024/11/29
+tags:
+    - attack.execution
+    - attack.t1059.001
+    - attack.t1059.006
+    - detection.ai_agent
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_interpreter_grandparent:
+        ParentImage|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\bash.exe'
+    selection_interpreter_ancestor:
+        ParentCommandLine|contains:
+            - 'python'
+            - 'node'
+            - 'ruby'
+    selection_tools:
+        Image|endswith:
+            - '\whoami.exe'
+            - '\ipconfig.exe'
+            - '\net.exe'
+            - '\net1.exe'
+            - '\systeminfo.exe'
+            - '\nmap.exe'
+            - '\curl.exe'
+            - '\certutil.exe'
+            - '\powershell.exe'
+            - '\cmd.exe'
+    condition: selection_interpreter_grandparent and selection_interpreter_ancestor and selection_tools
+fields:
+    - CommandLine
+    - ParentCommandLine
+    - ParentImage
+    - ParentProcessId
+    - User
+    - UtcTime
+falsepositives:
+    - Build systems (MSBuild, Gradle) with deep task hierarchies
+    - Development environments running test suites
+    - Automation platforms (Ansible via WinRM, Salt)
+level: medium

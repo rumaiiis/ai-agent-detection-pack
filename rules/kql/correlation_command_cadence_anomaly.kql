@@ -1,0 +1,72 @@
+// Title: Time-Window Correlation - Anomalous Command Cadence Detection
+// Type: Correlation query (statistical)
+// ATT&CK: T1059 (Command and Scripting Interpreter)
+// Description: Analyses the timing pattern of sequential process creation events
+//   from the same parent to identify machine-like regularity. AI agents tend to
+//   issue commands with very consistent inter-command intervals (low standard
+//   deviation), while human operators show high variance due to reading output,
+//   thinking, and typing. This query computes timing statistics over a sliding
+//   window and flags sessions with suspiciously regular cadence.
+// Data source: Microsoft Sentinel - DeviceProcessEvents
+
+let AnalysisWindow = 2m;
+let MinCommands = 8;
+let MaxStdDevMs = 500;  // Commands with <500ms stddev are suspiciously regular
+DeviceProcessEvents
+| where Timestamp > ago(1h)
+| where InitiatingProcessFileName in~ (
+    "python.exe", "python3.exe", "node.exe",
+    "cmd.exe", "powershell.exe", "pwsh.exe",
+    "bash.exe", "wsl.exe"
+)
+| sort by DeviceName, InitiatingProcessId, Timestamp asc
+| serialize
+| extend PrevTimestamp = prev(Timestamp),
+         PrevParentPid = prev(InitiatingProcessId),
+         PrevDevice = prev(DeviceName)
+| where DeviceName == PrevDevice and InitiatingProcessId == PrevParentPid
+| extend InterCommandMs = datetime_diff('millisecond', Timestamp, PrevTimestamp)
+| where InterCommandMs > 0 and InterCommandMs < 30000  // Filter out gaps >30s
+| summarize
+    CommandCount = count() + 1,
+    AvgIntervalMs = avg(InterCommandMs),
+    StdDevIntervalMs = stdev(InterCommandMs),
+    MinIntervalMs = min(InterCommandMs),
+    MaxIntervalMs = max(InterCommandMs),
+    MedianIntervalMs = percentile(InterCommandMs, 50),
+    P10IntervalMs = percentile(InterCommandMs, 10),
+    P90IntervalMs = percentile(InterCommandMs, 90),
+    Commands = make_list(ProcessCommandLine, 25),
+    FirstSeen = min(Timestamp),
+    LastSeen = max(Timestamp)
+    by DeviceName, AccountName, InitiatingProcessId,
+       InitiatingProcessFileName, bin(Timestamp, AnalysisWindow)
+| where CommandCount >= MinCommands
+| extend
+    CoefficientOfVariation = StdDevIntervalMs / AvgIntervalMs,
+    InterquartileRange = P90IntervalMs - P10IntervalMs,
+    IsRegularCadence = iff(StdDevIntervalMs < MaxStdDevMs, true, false),
+    CadenceScore = case(
+        StdDevIntervalMs < 100, "very_high_regularity",
+        StdDevIntervalMs < 300, "high_regularity",
+        StdDevIntervalMs < 500, "moderate_regularity",
+        StdDevIntervalMs < 1000, "low_regularity",
+        "human_like"
+    )
+| where CadenceScore in ("very_high_regularity", "high_regularity", "moderate_regularity")
+| project
+    DeviceName,
+    AccountName,
+    InitiatingProcessFileName,
+    InitiatingProcessId,
+    CommandCount,
+    AvgIntervalMs = round(AvgIntervalMs, 1),
+    StdDevIntervalMs = round(StdDevIntervalMs, 1),
+    CoefficientOfVariation = round(CoefficientOfVariation, 3),
+    MinIntervalMs,
+    MaxIntervalMs,
+    CadenceScore,
+    Commands,
+    FirstSeen,
+    LastSeen
+| sort by StdDevIntervalMs asc

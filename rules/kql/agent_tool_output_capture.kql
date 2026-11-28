@@ -1,0 +1,39 @@
+// Title: Rapid Temp File Creation and Read Suggesting Agent Output Capture
+// Sigma Rule ID: 5e7a9b2c-6f8d-4c1e-de3f-5a7b9c2d4e6f
+// ATT&CK: T1059, T1074.001
+// Description: Detects patterns where temporary files are created rapidly by
+//   scripting interpreters, suggesting agent output capture and re-use.
+// Data source: Microsoft Sentinel - DeviceFileEvents
+
+DeviceFileEvents
+| where Timestamp > ago(1h)
+| where ActionType == "FileCreated"
+| where InitiatingProcessFileName in~ (
+    "python.exe", "python3.exe", "node.exe",
+    "cmd.exe", "powershell.exe"
+)
+| where FileName startswith "tmp" or FileName startswith "agent_"
+    or FileName startswith "output_" or FileName startswith "result_"
+| where FileName endswith ".txt" or FileName endswith ".json"
+    or FileName endswith ".log" or FileName endswith ".out"
+| where FolderPath has @"\Temp\"
+| summarize
+    FileCount = count(),
+    Files = make_list(FileName, 20),
+    FirstSeen = min(Timestamp),
+    LastSeen = max(Timestamp)
+    by InitiatingProcessFileName, InitiatingProcessId,
+       DeviceName, AccountName, bin(Timestamp, 5s)
+| where FileCount > 3
+| extend DurationSeconds = datetime_diff('second', LastSeen, FirstSeen)
+| project
+    DeviceName,
+    AccountName,
+    InitiatingProcessFileName,
+    InitiatingProcessId,
+    FileCount,
+    DurationSeconds,
+    Files,
+    FirstSeen,
+    LastSeen
+| sort by FileCount desc

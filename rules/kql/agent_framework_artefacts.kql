@@ -1,0 +1,33 @@
+// Title: AI Agent Framework Artefacts (PentAGI, HexStrike, Strix)
+// Sigma Rule IDs: 6f8b1c3d-..., 7a9c2d4e-..., 8b1d3e5f-...
+// ATT&CK: T1059.006
+// Description: Detects process creation events matching known command-line
+//   patterns, module names, or working directories of public AI offensive
+//   agent frameworks.
+// Data source: Microsoft Sentinel - DeviceProcessEvents
+
+let FrameworkKeywords = dynamic([
+    "pentagi", "pent_agi", "pentagent",
+    "hexstrike", "hex_strike", "hex-strike",
+    "strix", "strix-agent", "strix_agent"
+]);
+let FrameworkModules = dynamic([
+    "pentagi.agent", "pentagi.tools", "pentagi.planner", "pentagi.executor",
+    "hexstrike.core", "hexstrike.agent", "hexstrike.tools", "hexstrike.planner",
+    "strix.core", "strix.agent", "strix.tools", "strix.executor"
+]);
+DeviceProcessEvents
+| where Timestamp > ago(24h)
+| where ProcessCommandLine has_any (FrameworkKeywords)
+    or ProcessCommandLine has_any (FrameworkModules)
+    or FolderPath has_any (FrameworkKeywords)
+| project
+    DeviceName,
+    AccountName,
+    FileName,
+    ProcessCommandLine,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    FolderPath,
+    Timestamp
+| sort by Timestamp desc

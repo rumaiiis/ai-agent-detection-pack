@@ -1,0 +1,38 @@
+// Title: Burst Reconnaissance Commands on Linux Indicating Automated Discovery
+// Sigma Rule ID: 9c3f5e7a-4d6b-4a9f-bc1d-3e5f7a9b2c4d
+// ATT&CK: T1082, T1083, T1087.001, T1016
+// Description: Detects rapid execution of multiple Linux discovery commands
+//   within a 30-second window from the same parent process.
+// Data source: Microsoft Sentinel - Syslog (auditd) or DeviceProcessEvents
+
+let LinuxDiscoveryTools = dynamic([
+    "id", "whoami", "uname", "hostname", "ifconfig", "ip", "ss",
+    "netstat", "cat", "ls", "find", "ps", "w", "last", "df", "mount", "env"
+]);
+Syslog
+| where Timestamp > ago(1h)
+| where Facility == "authpriv" or Facility == "auth"
+| parse SyslogMessage with * "exe=\"" ProcessPath "\"" *
+| extend FileName = extract(@"[^/]+$", 0, ProcessPath)
+| where FileName in~ (LinuxDiscoveryTools)
+| parse SyslogMessage with * "ppid=" ParentPid:string " " *
+| summarize
+    CommandCount = count(),
+    DistinctTools = dcount(FileName),
+    ToolList = make_set(FileName, 20),
+    FirstSeen = min(Timestamp),
+    LastSeen = max(Timestamp)
+    by ParentPid, HostName, bin(Timestamp, 30s)
+| where CommandCount > 5
+| extend DurationSeconds = datetime_diff('second', LastSeen, FirstSeen)
+| where DurationSeconds <= 30
+| project
+    HostName,
+    ParentPid,
+    CommandCount,
+    DistinctTools,
+    DurationSeconds,
+    ToolList,
+    FirstSeen,
+    LastSeen
+| sort by CommandCount desc

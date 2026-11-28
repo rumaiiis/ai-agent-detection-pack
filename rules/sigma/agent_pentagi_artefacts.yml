@@ -1,0 +1,50 @@
+title: PentAGI Framework Process and Command-Line Artefacts
+id: 6f8b1c3d-7a9e-4d2f-ef4a-6b8c1d3e5f7a
+status: experimental
+description: >
+    Detects process creation events with command-line arguments, working
+    directories, or image paths associated with the PentAGI autonomous
+    penetration testing framework. PentAGI uses a Python-based agent loop
+    that orchestrates tools through subprocess calls.
+references:
+    - https://github.com/ProjectZeroDays/PentAGI
+    - https://attack.mitre.org/techniques/T1059/006/
+author: Rumais PP
+date: 2024/11/29
+modified: 2024/11/29
+tags:
+    - attack.execution
+    - attack.t1059.006
+    - detection.ai_agent
+    - detection.framework_artefact
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_cmdline:
+        CommandLine|contains:
+            - 'pentagi'
+            - 'pent_agi'
+            - 'pentagent'
+    selection_module:
+        CommandLine|contains:
+            - 'pentagi.agent'
+            - 'pentagi.tools'
+            - 'pentagi.planner'
+            - 'pentagi.executor'
+    selection_workdir:
+        CurrentDirectory|contains:
+            - 'pentagi'
+            - 'PentAGI'
+    condition: selection_cmdline or selection_module or selection_workdir
+fields:
+    - CommandLine
+    - ParentCommandLine
+    - ParentImage
+    - CurrentDirectory
+    - User
+    - UtcTime
+falsepositives:
+    - Legitimate authorised penetration testing using PentAGI
+    - Security research in controlled lab environments
+level: high

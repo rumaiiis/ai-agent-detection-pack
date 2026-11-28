@@ -1,0 +1,40 @@
+// Title: Burst Reconnaissance Commands Indicating Automated Discovery (Windows)
+// Sigma Rule ID: 7b2e4d6f-3c5a-4f8e-ab9c-2d4e6f8a1b3c
+// ATT&CK: T1082, T1087.001, T1016, T1033
+// Description: Detects rapid execution of multiple Windows discovery commands
+//   within a 30-second window from the same parent process.
+// Data source: Microsoft Sentinel - DeviceProcessEvents
+
+let DiscoveryTools = dynamic([
+    "whoami.exe", "ipconfig.exe", "systeminfo.exe", "net.exe", "net1.exe",
+    "hostname.exe", "tasklist.exe", "quser.exe", "query.exe", "nltest.exe",
+    "dsquery.exe", "nslookup.exe", "arp.exe", "route.exe", "netstat.exe"
+]);
+DeviceProcessEvents
+| where Timestamp > ago(1h)
+| where FileName in~ (DiscoveryTools)
+| summarize
+    CommandCount = count(),
+    DistinctTools = dcount(FileName),
+    ToolList = make_set(FileName, 20),
+    Commands = make_list(ProcessCommandLine, 20),
+    FirstSeen = min(Timestamp),
+    LastSeen = max(Timestamp)
+    by InitiatingProcessId, InitiatingProcessFileName, DeviceName,
+       AccountName, bin(Timestamp, 30s)
+| where CommandCount > 4
+| extend DurationSeconds = datetime_diff('second', LastSeen, FirstSeen)
+| where DurationSeconds <= 30
+| project
+    DeviceName,
+    AccountName,
+    InitiatingProcessFileName,
+    InitiatingProcessId,
+    CommandCount,
+    DistinctTools,
+    DurationSeconds,
+    ToolList,
+    Commands,
+    FirstSeen,
+    LastSeen
+| sort by CommandCount desc

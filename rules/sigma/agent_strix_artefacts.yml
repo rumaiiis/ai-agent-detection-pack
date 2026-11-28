@@ -1,0 +1,50 @@
+title: Strix Framework Process and Command-Line Artefacts
+id: 8b1d3e5f-9c2a-4f4b-ab6c-8d1e3f5a7b9c
+status: experimental
+description: >
+    Detects process creation events with command-line arguments, file paths,
+    or module names associated with the Strix autonomous offensive agent
+    framework. Strix uses Python-based agent orchestration with integrated
+    tool calling and output parsing.
+references:
+    - https://github.com/strix-sec/strix
+    - https://attack.mitre.org/techniques/T1059/006/
+author: Rumais PP
+date: 2024/11/29
+modified: 2024/11/29
+tags:
+    - attack.execution
+    - attack.t1059.006
+    - detection.ai_agent
+    - detection.framework_artefact
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_cmdline:
+        CommandLine|contains:
+            - 'strix'
+            - 'strix-agent'
+            - 'strix_agent'
+    selection_module:
+        CommandLine|contains:
+            - 'strix.core'
+            - 'strix.agent'
+            - 'strix.tools'
+            - 'strix.executor'
+    selection_workdir:
+        CurrentDirectory|contains:
+            - 'strix'
+            - 'Strix'
+    condition: selection_cmdline or selection_module or selection_workdir
+fields:
+    - CommandLine
+    - ParentCommandLine
+    - ParentImage
+    - CurrentDirectory
+    - User
+    - UtcTime
+falsepositives:
+    - Legitimate authorised penetration testing using Strix
+    - Security research in controlled lab environments
+level: high
