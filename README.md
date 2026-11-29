@@ -1,6 +1,6 @@
 # AI Offensive Agent Detection Pack
 
-> **Status:** Initial release -- detection rules, analysis tooling, and documentation complete
+> **Status:** Initial release -- detection rules, analysis tooling, and documentation built; validated against synthetic data only
 
 Behaviour-based detections for LLM-driven offensive security agents: autonomous frameworks that chain reconnaissance, exploitation and post-exploitation with a language model making the decisions.
 
