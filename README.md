@@ -1,5 +1,7 @@
 # AI Offensive Agent Detection Pack
 
+[![CI](https://github.com/rumaiiis/ai-agent-detection-pack/actions/workflows/ci.yml/badge.svg)](https://github.com/rumaiiis/ai-agent-detection-pack/actions/workflows/ci.yml)
+
 > **Status:** Initial release: detection rules, analysis tooling, and documentation built; validated against synthetic data only
 
 Behaviour-based detections for LLM-driven offensive security agents: autonomous frameworks that chain reconnaissance, exploitation and post-exploitation with a language model making the decisions.

@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML
+        run: pip install pyyaml
+      - name: Validate Sigma rules YAML
+        run: python -c "import yaml, glob; [yaml.safe_load(open(f)) for f in glob.glob('rules/sigma/*.yml')]"
+      - name: Validate Sigma correlation rules YAML
+        run: python -c "import yaml, glob; [yaml.safe_load(open(f)) for f in glob.glob('rules/sigma/correlations/*.yml')]"
