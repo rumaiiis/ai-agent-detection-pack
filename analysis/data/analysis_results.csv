@@ -1,17 +1,17 @@
 session_id,actual_type,platform,device,command_count,total_duration_s,avg_interval_ms,std_interval_ms,min_interval_ms,max_interval_ms,coefficient_of_variation,burstiness,process_tree_depth,distinct_commands,classification,confidence_score,classification_reasons
-e15828bc,agent,windows,LAB-VICTIM-WIN01,10,3.5,388.8,107.8,210.0,576.0,0.2773,-0.5658,1,7,LIKELY_AGENT,9,very low timing variance; periodic cadence; sub-second intervals
-22448ad5,agent,windows,LAB-VICTIM-WIN01,15,5.15,368.1,94.2,218.0,497.0,0.2558,-0.5926,1,12,LIKELY_AGENT,9,very low timing variance; periodic cadence; sub-second intervals
-ef12de4b,agent,windows,LAB-VICTIM-WIN01,14,4.84,372.2,93.2,181.0,472.0,0.2503,-0.5996,1,11,LIKELY_AGENT,9,very low timing variance; periodic cadence; sub-second intervals
-06ae1aba,agent,windows,LAB-VICTIM-WIN01,10,3.18,353.6,96.6,187.0,498.0,0.2732,-0.5709,1,8,LIKELY_AGENT,9,very low timing variance; periodic cadence; sub-second intervals
-ff84d139,agent,linux,lab-victim-linux01,15,4.84,345.8,54.4,249.0,445.0,0.1575,-0.7279,1,14,LIKELY_AGENT,9,very low timing variance; periodic cadence; sub-second intervals
-e5202df4,agent,linux,lab-victim-linux01,12,3.51,318.7,65.8,214.0,409.0,0.2065,-0.6577,1,12,LIKELY_AGENT,9,very low timing variance; periodic cadence; sub-second intervals
-9b55e179,agent,linux,lab-victim-linux01,13,4.24,353.4,82.7,186.0,462.0,0.2339,-0.6208,1,13,LIKELY_AGENT,9,very low timing variance; periodic cadence; sub-second intervals
-82c49516,agent,windows,LAB-VICTIM-WIN01,14,4.81,370.2,120.0,202.0,558.0,0.3241,-0.5105,1,11,LIKELY_AGENT,8,low timing variance; periodic cadence; sub-second intervals
-5d1be526,human,linux,lab-victim-linux01,4,47.74,15915.0,8566.4,7803.0,24873.0,0.5383,-0.3002,1,4,INCONCLUSIVE,1,periodic cadence; human-speed intervals
-4169d635,human,windows,LAB-VICTIM-WIN01,8,84.04,12005.1,6791.6,6355.0,22601.0,0.5657,-0.2774,1,8,INCONCLUSIVE,-1,slightly periodic; human-speed intervals
-b707e2a0,human,windows,LAB-VICTIM-WIN01,4,23.61,7871.7,6638.4,1500.0,14748.0,0.8433,-0.085,1,4,INCONCLUSIVE,-1,slightly periodic; human-speed intervals
-9981191b,human,linux,lab-victim-linux01,4,67.42,22474.0,14294.4,6271.0,33301.0,0.636,-0.2225,1,4,INCONCLUSIVE,-1,slightly periodic; human-speed intervals
-1006afff,human,windows,LAB-VICTIM-WIN01,8,68.58,9797.9,9369.6,1500.0,29492.0,0.9563,-0.0223,1,8,INCONCLUSIVE,-1,slightly periodic; human-speed intervals
-1f433315,human,linux,lab-victim-linux01,7,77.69,12949.2,7726.6,4862.0,27448.0,0.5967,-0.2526,1,6,INCONCLUSIVE,-1,slightly periodic; human-speed intervals
-562eacd2,human,windows,LAB-VICTIM-WIN01,4,48.09,16031.3,16150.1,1500.0,33419.0,1.0074,0.0037,1,4,LIKELY_HUMAN,-4,high timing variance; human-speed intervals
-88cebc74,human,windows,LAB-VICTIM-WIN01,4,40.96,13654.3,17149.0,1500.0,33270.0,1.2559,0.1134,1,4,LIKELY_HUMAN,-4,high timing variance; human-speed intervals
+1b6b3792,agent,windows,LAB-VICTIM-WIN01,11,3.5,350.5,89.0,261.0,517.0,0.2538,-0.5951,1,9,LIKELY_AGENT,9,very low timing variance; periodic cadence; sub-second intervals
+156e96ac,agent,windows,LAB-VICTIM-WIN01,11,3.58,357.9,97.6,212.0,516.0,0.2726,-0.5716,1,8,LIKELY_AGENT,9,very low timing variance; periodic cadence; sub-second intervals
+2821d6e4,agent,windows,LAB-VICTIM-WIN01,12,3.81,346.0,65.8,246.0,482.0,0.1902,-0.6804,1,9,LIKELY_AGENT,9,very low timing variance; periodic cadence; sub-second intervals
+2365e16a,agent,windows,LAB-VICTIM-WIN01,11,3.98,397.5,87.2,220.0,539.0,0.2193,-0.6403,1,8,LIKELY_AGENT,9,very low timing variance; periodic cadence; sub-second intervals
+2c7d8002,agent,windows,LAB-VICTIM-WIN01,14,4.35,334.5,90.6,188.0,465.0,0.2709,-0.5737,1,12,LIKELY_AGENT,9,very low timing variance; periodic cadence; sub-second intervals
+abc7c011,agent,linux,lab-victim-linux01,13,4.11,342.2,55.0,264.0,433.0,0.1606,-0.7233,1,12,LIKELY_AGENT,9,very low timing variance; periodic cadence; sub-second intervals
+cfa043a0,agent,linux,lab-victim-linux01,11,3.46,346.5,80.9,191.0,462.0,0.2335,-0.6214,1,10,LIKELY_AGENT,9,very low timing variance; periodic cadence; sub-second intervals
+1aa7d3a7,agent,linux,lab-victim-linux01,12,4.16,377.9,96.4,198.0,553.0,0.255,-0.5936,1,12,LIKELY_AGENT,9,very low timing variance; periodic cadence; sub-second intervals
+d95434ed,human,windows,LAB-VICTIM-WIN01,6,43.94,8788.4,4128.1,4126.0,12939.0,0.4697,-0.3608,1,5,POSSIBLY_AGENT,3,low timing variance; periodic cadence; human-speed intervals
+c29a125d,human,windows,LAB-VICTIM-WIN01,7,61.24,10206.2,4445.5,6169.0,16771.0,0.4356,-0.3932,1,6,POSSIBLY_AGENT,3,low timing variance; periodic cadence; human-speed intervals
+95988a95,human,linux,lab-victim-linux01,8,56.32,8046.3,4246.4,1500.0,12407.0,0.5277,-0.3091,1,8,INCONCLUSIVE,1,periodic cadence; human-speed intervals
+e8eda9e5,human,windows,LAB-VICTIM-WIN01,7,55.03,9172.5,7895.6,3371.0,24407.0,0.8608,-0.0748,1,7,INCONCLUSIVE,-1,slightly periodic; human-speed intervals
+f1b5efc0,human,windows,LAB-VICTIM-WIN01,8,80.68,11526.3,7726.5,2848.0,24525.0,0.6703,-0.1974,1,5,INCONCLUSIVE,-1,slightly periodic; human-speed intervals
+193cd75b,human,windows,LAB-VICTIM-WIN01,4,52.3,17433.0,16574.2,4939.0,36235.0,0.9507,-0.0253,1,4,INCONCLUSIVE,-1,slightly periodic; human-speed intervals
+afa6b66f,human,linux,lab-victim-linux01,5,47.24,11810.8,9567.7,4372.0,24860.0,0.8101,-0.1049,1,5,INCONCLUSIVE,-1,slightly periodic; human-speed intervals
+8d9c6db6,human,linux,lab-victim-linux01,7,78.37,13062.3,8986.4,4108.0,28406.0,0.688,-0.1849,1,6,INCONCLUSIVE,-1,slightly periodic; human-speed intervals

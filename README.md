@@ -1,6 +1,6 @@
 # AI Offensive Agent Detection Pack
 
-> **Status:** Initial release -- detection rules, analysis tooling, and documentation built; validated against synthetic data only
+> **Status:** Initial release: detection rules, analysis tooling, and documentation built; validated against synthetic data only
 
 Behaviour-based detections for LLM-driven offensive security agents: autonomous frameworks that chain reconnaissance, exploitation and post-exploitation with a language model making the decisions.
 
@@ -134,11 +134,19 @@ cd analysis
 python analyse_command_timing.py
 ```
 
-This generates synthetic process-creation logs for 8 agent sessions and 8 human sessions, computes timing features, and classifies each session. Expected output: 100% classification accuracy on synthetic data, with agent sessions showing ~350ms average inter-command intervals (CV 0.25) versus ~14s for human operators (CV 0.80).
+This generates synthetic process-creation logs for 8 agent sessions and 8 human sessions, computes timing features, and classifies each session. Expected output: 100% classification accuracy on synthetic data, with agent sessions showing about 360 ms average inter-command intervals (coefficient of variation about 0.2) versus about 13 s for human operators (about 0.6). Exact values vary slightly between runs because the data is randomly generated.
 
 ### Deploy Sigma rules
 
-The base rules in `rules/sigma/` are vendor-neutral and can be converted using [sigma-cli](https://github.com/SigmaHQ/sigma-cli) or deployed directly in tools that support the Sigma format. The correlation rules in `rules/sigma/correlations/` follow the Sigma correlation specification (type: event_count) and require sigma-cli 4.0+ or pySigma with correlation support for validation and conversion.
+All rules pass `sigma check rules/sigma` with no errors or issues.
+
+The base rules in `rules/sigma/` are vendor-neutral and convert with [sigma-cli](https://github.com/SigmaHQ/sigma-cli), for example to Microsoft Defender XDR KQL:
+
+```bash
+sigma convert -t kusto -p microsoft_xdr rules/sigma/*.yml
+```
+
+The correlation rules in `rules/sigma/correlations/` follow the [Sigma correlation specification](https://github.com/SigmaHQ/sigma-specification) (`event_count`). They convert with backends that support correlations, such as Splunk (`sigma convert -t splunk -p sysmon rules/sigma`). The Kusto backend does not support correlation rules yet, so equivalent hand-written KQL correlation queries are provided in `rules/kql/`.
 
 ### Deploy KQL queries
 
@@ -203,4 +211,4 @@ All agent frameworks are run only inside an isolated personal lab against system
 
 ## Author
 
-**Rumais PP** -- Cyber Threat Detection Engineer -- [rumaiiis.github.io](https://rumaiiis.github.io) -- [LinkedIn](https://www.linkedin.com/in/rumais-pp)
+**Rumais PP** · Cyber Threat Detection Engineer · [rumaiiis.github.io](https://rumaiiis.github.io) · [LinkedIn](https://www.linkedin.com/in/rumais-pp)
