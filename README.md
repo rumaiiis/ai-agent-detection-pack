@@ -211,6 +211,12 @@ Sigma, KQL, Microsoft Sentinel, Sysmon, auditd, Wazuh, Python (standard library)
 
 All agent frameworks are run only inside an isolated personal lab against systems I own. No real organisational data, customer information or proprietary detection content is included. All datasets in this repository are synthetic and clearly labelled. This project is defensive research.
 
+## See Also
+
+- [detection-as-code](https://github.com/rumaiiis/detection-as-code) -- CI/CD pipeline for Sigma rules with automated testing against attack telemetry
+- [sentinel-coverage-dashboard](https://github.com/rumaiiis/sentinel-coverage-dashboard) -- MITRE ATT&CK coverage mapping and gap analysis for Sentinel
+- [evtx-triage](https://github.com/rumaiiis/evtx-triage) -- DFIR triage tool for Windows event logs
+
 ## Author
 
 **Rumais PP** · Cyber Threat Detection Engineer · [rumaiiis.github.io](https://rumaiiis.github.io) · [LinkedIn](https://www.linkedin.com/in/rumais-pp)
