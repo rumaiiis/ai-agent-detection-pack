@@ -1,0 +1,28 @@
+title: Rapid Temp File Creation Correlation
+id: e5f6a7b8-9c0d-4e1f-2a3b-4c5d6e7f8a9b
+type: event_count
+status: experimental
+description: >
+    Correlates temp file creation events from interpreters. Flags when more
+    than 3 temp files are created by the same process within 5 seconds,
+    suggesting an AI agent capturing and cycling through tool output files.
+references:
+    - https://attack.mitre.org/techniques/T1059/
+    - https://attack.mitre.org/techniques/T1074/001/
+author: Rumais PP
+date: 2026/11/29
+modified: 2026/11/29
+tags:
+    - attack.execution
+    - attack.t1059
+    - attack.collection
+    - attack.t1074.001
+custom:
+    category: ai_agent_behaviour
+rule: 5e7a9b2c-6f8d-4c1e-de3f-5a7b9c2d4e6f
+group-by:
+    - Image
+timespan: 5s
+condition:
+    gte: 4
+level: medium

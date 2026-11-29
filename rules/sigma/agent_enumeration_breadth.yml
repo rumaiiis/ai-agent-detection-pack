@@ -1,20 +1,19 @@
-title: Broad Multi-Category Enumeration Suggesting Automated Agent Recon
+title: Multi-Category Windows Discovery Commands Suggesting Agent Recon
 id: 9c2e4f6a-1d3b-4a5c-bc7d-9e1f3a5b7c9d
 status: experimental
 description: >
-    Detects execution of discovery commands spanning multiple ATT&CK Discovery
-    sub-techniques within a short time window from the same parent process.
-    AI agents typically enumerate users, network configuration, shares, services,
-    and system information in a single automated sweep, while human operators
-    tend to focus on one category at a time.
+    Base rule matching Windows discovery commands across multiple ATT&CK
+    Discovery sub-techniques. Used by the correlation rule to detect
+    broad enumeration sweeps typical of AI agent frameworks that
+    enumerate users, network config, shares and system info in a single pass.
 references:
     - https://attack.mitre.org/tactics/TA0007/
     - https://attack.mitre.org/techniques/T1046/
     - https://attack.mitre.org/techniques/T1082/
     - https://attack.mitre.org/techniques/T1087/
 author: Rumais PP
-date: 2024/11/29
-modified: 2024/11/29
+date: 2026/11/29
+modified: 2026/11/29
 tags:
     - attack.discovery
     - attack.t1046
@@ -22,43 +21,29 @@ tags:
     - attack.t1083
     - attack.t1087
     - attack.t1135
-    - detection.ai_agent
+custom:
+    category: ai_agent_behaviour
 logsource:
     category: process_creation
     product: windows
 detection:
-    selection_system_discovery:
+    selection_system:
         Image|endswith:
             - '\systeminfo.exe'
             - '\hostname.exe'
-        CommandLine|contains:
-            - 'systeminfo'
-            - 'hostname'
-    selection_user_discovery:
+    selection_user:
         Image|endswith:
             - '\whoami.exe'
             - '\net.exe'
             - '\net1.exe'
-        CommandLine|contains:
-            - 'whoami'
-            - 'net user'
-            - 'net localgroup'
-    selection_network_discovery:
+    selection_network:
         Image|endswith:
             - '\ipconfig.exe'
             - '\netstat.exe'
             - '\arp.exe'
             - '\route.exe'
             - '\nslookup.exe'
-    selection_share_discovery:
-        Image|endswith:
-            - '\net.exe'
-            - '\net1.exe'
-        CommandLine|contains:
-            - 'net share'
-            - 'net view'
-    timeframe: 60s
-    condition: (selection_system_discovery and selection_user_discovery and selection_network_discovery) | count() by ParentProcessId > 5
+    condition: 1 of selection_*
 fields:
     - CommandLine
     - ParentCommandLine
@@ -67,6 +52,6 @@ fields:
     - UtcTime
 falsepositives:
     - Automated asset inventory and compliance tools
-    - System administration scripts that gather a full host profile
-    - Endpoint Detection and Response (EDR) agent initial scans
-level: medium
+    - System administration scripts
+    - EDR agent initial scans
+level: informational

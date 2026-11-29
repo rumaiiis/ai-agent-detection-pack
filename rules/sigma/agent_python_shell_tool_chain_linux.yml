@@ -10,13 +10,14 @@ references:
     - https://attack.mitre.org/techniques/T1059/004/
     - https://attack.mitre.org/techniques/T1059/006/
 author: Rumais PP
-date: 2024/11/29
-modified: 2024/11/29
+date: 2026/11/29
+modified: 2026/11/29
 tags:
     - attack.execution
     - attack.t1059.004
     - attack.t1059.006
-    - detection.ai_agent
+custom:
+    category: ai_agent_behaviour
 logsource:
     category: process_creation
     product: linux

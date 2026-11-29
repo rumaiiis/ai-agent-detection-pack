@@ -1,33 +1,74 @@
-// Title: AI Agent Framework Artefacts (PentAGI, HexStrike, Strix)
-// Sigma Rule IDs: 6f8b1c3d-..., 7a9c2d4e-..., 8b1d3e5f-...
-// ATT&CK: T1059.006
-// Description: Detects process creation events matching known command-line
-//   patterns, module names, or working directories of public AI offensive
-//   agent frameworks.
-// Data source: Microsoft Sentinel - DeviceProcessEvents
+// Framework Artefact Detection - PentAGI, HexStrike, Strix
+// Detects indicators of known AI offensive agent frameworks based on
+// verified source code indicators from their official repositories.
+// References:
+//   PentAGI: https://github.com/vxcontrol/pentagi (Go backend, Docker-based)
+//   HexStrike: https://github.com/0x4m4/hexstrike-ai (Python, Flask+MCP)
+//   Strix: https://github.com/usestrix/strix (Python, Docker sandbox)
 
-let FrameworkKeywords = dynamic([
-    "pentagi", "pent_agi", "pentagent",
-    "hexstrike", "hex_strike", "hex-strike",
-    "strix", "strix-agent", "strix_agent"
-]);
-let FrameworkModules = dynamic([
-    "pentagi.agent", "pentagi.tools", "pentagi.planner", "pentagi.executor",
-    "hexstrike.core", "hexstrike.agent", "hexstrike.tools", "hexstrike.planner",
-    "strix.core", "strix.agent", "strix.tools", "strix.executor"
-]);
-DeviceProcessEvents
-| where Timestamp > ago(24h)
-| where ProcessCommandLine has_any (FrameworkKeywords)
-    or ProcessCommandLine has_any (FrameworkModules)
-    or FolderPath has_any (FrameworkKeywords)
-| project
-    DeviceName,
-    AccountName,
-    FileName,
-    ProcessCommandLine,
-    InitiatingProcessFileName,
-    InitiatingProcessCommandLine,
-    FolderPath,
-    Timestamp
+// PentAGI indicators (Docker images, container names, env vars, paths)
+let pentagi_indicators = DeviceProcessEvents
+    | where Timestamp > ago(24h)
+    | where ProcessCommandLine has_any (
+        "vxcontrol/pentagi",
+        "vxcontrol/pgvector",
+        "vxcontrol/scraper",
+        "vxcontrol/kali-linux",
+        "--name pentagi",
+        "--name pgvector",
+        "--name pgexporter",
+        "pentagi-network",
+        "PENTAGI_LISTEN_PORT",
+        "PENTAGI_DOCKER_SOCKET",
+        "DOCKER_INSIDE=true",
+        "/opt/pentagi/",
+        "pentagidb"
+    )
+    | project Timestamp, DeviceName, AccountName, ProcessCommandLine,
+        InitiatingProcessCommandLine, FolderPath,
+        Framework = "PentAGI";
+// HexStrike indicators (server script, MCP client, port 8888, env vars)
+let hexstrike_indicators = DeviceProcessEvents
+    | where Timestamp > ago(24h)
+    | where ProcessCommandLine has_any (
+        "hexstrike_server.py",
+        "hexstrike_mcp.py",
+        "HEXSTRIKE_PORT",
+        "HEXSTRIKE_HOST"
+    )
+        or ProcessCommandLine has_any (
+            "127.0.0.1:8888",
+            "localhost:8888"
+        )
+        or FolderPath contains "hexstrike-ai"
+    | project Timestamp, DeviceName, AccountName, ProcessCommandLine,
+        InitiatingProcessCommandLine, FolderPath,
+        Framework = "HexStrike";
+// Strix indicators (CLI commands, entry point, TUI, env vars, output dir)
+let strix_indicators = DeviceProcessEvents
+    | where Timestamp > ago(24h)
+    | where ProcessCommandLine has_any (
+        "strix --target",
+        "strix -n --target",
+        "strix --target-list",
+        "strix view",
+        "strix auth login",
+        "strix cloud",
+        "strix.interface.main",
+        "strix-agent",
+        "STRIX_LLM",
+        "STRIX_RUN_ID",
+        "STRIX_RUN_TYPE",
+        "STRIX_DOCKER_SANDBOX_NETWORK",
+        ".strix/cli-config.json",
+        ".strix/mcp-servers.json"
+    )
+        or FolderPath endswith "/strix-tui"
+        or FolderPath contains "strix_runs"
+    | project Timestamp, DeviceName, AccountName, ProcessCommandLine,
+        InitiatingProcessCommandLine, FolderPath,
+        Framework = "Strix";
+pentagi_indicators
+| union hexstrike_indicators
+| union strix_indicators
 | sort by Timestamp desc

@@ -1,50 +1,65 @@
-title: Strix Framework Process and Command-Line Artefacts
+title: Strix Agent Framework Process and File Artefacts
 id: 8b1d3e5f-9c2a-4f4b-ab6c-8d1e3f5a7b9c
 status: experimental
 description: >
-    Detects process creation events with command-line arguments, file paths,
-    or module names associated with the Strix autonomous offensive agent
-    framework. Strix uses Python-based agent orchestration with integrated
-    tool calling and output parsing.
+    Detects indicators of the Strix autonomous security testing agent.
+    Strix is a Python 3.12+ tool (package strix-agent) that runs offensive
+    tools inside Docker containers with NET_ADMIN/NET_RAW capabilities.
+    It includes a Go-based TUI (strix-tui) and writes output to strix_runs/.
+    Indicators are verified against the official source code at
+    github.com/usestrix/strix.
 references:
-    - https://github.com/strix-sec/strix
+    - https://github.com/usestrix/strix
+    - https://github.com/usestrix/strix/blob/main/pyproject.toml
+    - https://github.com/usestrix/strix/blob/main/strix/runtime/docker_client.py
     - https://attack.mitre.org/techniques/T1059/006/
 author: Rumais PP
-date: 2024/11/29
-modified: 2024/11/29
+date: 2026/11/29
+modified: 2026/11/29
 tags:
     - attack.execution
     - attack.t1059.006
-    - detection.ai_agent
-    - detection.framework_artefact
+custom:
+    category: ai_agent_framework
 logsource:
     category: process_creation
-    product: windows
+    product: linux
 detection:
-    selection_cmdline:
+    selection_cli_commands:
         CommandLine|contains:
-            - 'strix'
+            - 'strix --target'
+            - 'strix -n --target'
+            - 'strix --target-list'
+            - 'strix view'
+            - 'strix auth login'
+            - 'strix cloud'
+    selection_entrypoint:
+        CommandLine|contains:
+            - 'strix.interface.main'
             - 'strix-agent'
-            - 'strix_agent'
-    selection_module:
+    selection_tui:
+        Image|endswith: '/strix-tui'
+    selection_env_vars:
         CommandLine|contains:
-            - 'strix.core'
-            - 'strix.agent'
-            - 'strix.tools'
-            - 'strix.executor'
-    selection_workdir:
-        CurrentDirectory|contains:
-            - 'strix'
-            - 'Strix'
-    condition: selection_cmdline or selection_module or selection_workdir
+            - 'STRIX_LLM'
+            - 'STRIX_RUN_ID'
+            - 'STRIX_RUN_TYPE'
+            - 'STRIX_DOCKER_SANDBOX_NETWORK'
+    selection_output:
+        FolderPath|contains: 'strix_runs'
+    selection_config:
+        CommandLine|contains:
+            - '.strix/cli-config.json'
+            - '.strix/mcp-servers.json'
+    condition: 1 of selection_*
 fields:
     - CommandLine
     - ParentCommandLine
     - ParentImage
-    - CurrentDirectory
+    - FolderPath
     - User
     - UtcTime
 falsepositives:
-    - Legitimate authorised penetration testing using Strix
-    - Security research in controlled lab environments
+    - Authorised security testing using Strix in a controlled lab
+    - Development or CI builds of the Strix project itself
 level: high

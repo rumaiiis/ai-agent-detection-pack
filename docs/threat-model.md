@@ -23,11 +23,11 @@ flowchart TD
     J --> B
 ```
 
-**PentAGI** implements this as a multi-agent system with specialised sub-agents (a searcher, a coder, an installer, a pentester, a reporter) coordinated by a primary agent that delegates tasks and aggregates results [1]. Each sub-agent follows its own plan-execute-parse loop, and the primary agent maintains an overall task queue.
+**PentAGI** implements this as a multi-agent system written in Go (with a TypeScript frontend) that runs tools inside Docker containers. It uses specialised sub-agents (a searcher, a coder, an installer, a pentester, a reporter) coordinated by a primary agent that delegates tasks and aggregates results. The Docker socket is mounted into the main container, and sandbox containers (using images like `vxcontrol/kali-linux`) execute the actual tools [1].
 
-**HexStrike** uses a ReAct-style loop where the LLM alternates between reasoning steps and action steps, selecting from a tool library that includes shell execution, web requests and file operations [2].
+**HexStrike** uses a two-process Python architecture: a FastMCP stdio client (`hexstrike_mcp.py`) forwards tool calls over HTTP to a Flask server (`hexstrike_server.py`) listening on port 8888. The server exposes API routes such as `/api/command` and `/api/tools/<name>` for tool execution, and tools include nmap, nuclei, gobuster and cloud security scanners [2].
 
-**Strix** similarly employs a task-driven loop, maintaining a structured task list that the LLM updates after each tool invocation, with built-in support for retrying failed actions and pivoting strategies [3].
+**Strix** is a Python 3.12+ agent (package `strix-agent`) that runs tools inside Docker containers with `NET_ADMIN` and `NET_RAW` capabilities. It includes a Go-based terminal UI (`strix-tui`), uses the OpenAI Agents SDK for orchestration, and writes output to `strix_runs/` directories. Sandbox containers use a keep-alive command (`tail -f /dev/null`) with Caido as the HTTP proxy [3].
 
 ### 1.2 Tool Execution
 
@@ -38,7 +38,7 @@ All three frameworks execute operating system commands through a programmatic in
 3. Standard output and standard error are captured as strings.
 4. The captured output is fed back to the LLM as context for the next decision.
 
-PentAGI runs tools inside Docker containers to provide isolation, using `subprocess` calls or Docker API bindings [1]. HexStrike and Strix invoke tools through Python's `subprocess.run()` or equivalent wrappers [2][3].
+PentAGI runs tools inside Docker containers, mounting the host Docker socket (`/var/run/docker.sock`) and using sandbox images configured via `DOCKER_DEFAULT_IMAGE` and `DOCKER_DEFAULT_IMAGE_FOR_PENTEST` environment variables [1]. HexStrike executes tools through its Flask server API (`/api/command`, `/api/tools/<name>`), with tool output captured and returned as JSON [2]. Strix uses the OpenAI Agents SDK's `DockerSandboxClient` to manage sandbox containers, binding exposed ports to `127.0.0.1` and mounting local source trees as read-only volumes [3].
 
 ### 1.3 Output Parsing
 
@@ -170,32 +170,42 @@ The following artefacts are based on publicly available source code and document
 
 ### 5.1 PentAGI
 
-| Artefact Type | Detail | Source |
+| Artefact Type | Detail | Source File |
 |---|---|---|
-| Docker containers | Containers named with `pentagi` prefix or using the framework's Docker Compose configuration | [1] |
-| Python processes | `pentagi` module imports, `main.py` entry point | [1] |
-| API endpoints | Local API server on configurable port for the web UI | [1] |
-| Log files | Structured JSON logs with agent reasoning traces | [1] |
-| Environment variables | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or similar LLM provider keys in the process environment | [1] |
-| Network traffic | HTTP requests to LLM API endpoints (api.openai.com, api.anthropic.com) from the agent host | [1] |
+| Docker images | `vxcontrol/pentagi:latest`, `vxcontrol/pgvector:latest`, `vxcontrol/scraper:latest`, `vxcontrol/kali-linux:test` | docker-compose.yml, .env.example |
+| Container names | `pentagi`, `pgvector`, `pgexporter`, `scraper` | docker-compose.yml |
+| Docker network | `pentagi-network` | docker-compose.yml |
+| Ports | 8443 (web UI), 9443 (scraper), 5432 (PostgreSQL) bound to 127.0.0.1 | docker-compose.yml |
+| Environment variables | `PENTAGI_LISTEN_PORT`, `PENTAGI_POSTGRES_PASSWORD`, `PENTAGI_DOCKER_SOCKET`, `DOCKER_INSIDE`, `TENANT_ID`, `INSTALLATION_ID` | .env.example |
+| File paths | `/opt/pentagi/data`, `/opt/pentagi/ssl`, `/opt/pentagi/conf/` | docker-compose.yml |
+| Database | `pentagidb` (PostgreSQL) | .env.example |
+| Update/support domains | `update.pentagi.com`, `support.pentagi.com` | .env.example |
 
 ### 5.2 HexStrike
 
-| Artefact Type | Detail | Source |
+| Artefact Type | Detail | Source File |
 |---|---|---|
-| Process names | Python process with `hexstrike` in module path or command line | [2] |
-| Configuration files | YAML or JSON configuration specifying targets, tools and model parameters | [2] |
-| Tool wrappers | Shell scripts or Python wrappers that invoke common penetration testing tools with agent-formatted output | [2] |
-| Temporary files | Output captures in `/tmp` or a framework-specific working directory | [2] |
+| Server process | `python3 hexstrike_server.py` (Flask app) | hexstrike_server.py |
+| MCP client process | `python3 hexstrike_mcp.py --server http://localhost:8888` | hexstrike_mcp.py |
+| Configuration file | `hexstrike-ai-mcp.json` (MCP server config) | hexstrike-ai-mcp.json |
+| Log file | `hexstrike.log` in the working directory | hexstrike_server.py |
+| Environment variables | `HEXSTRIKE_PORT` (default 8888), `HEXSTRIKE_HOST` (default 127.0.0.1) | hexstrike_server.py |
+| API routes | `/health`, `/api/command`, `/api/tools/nmap`, `/api/tools/nuclei`, `/api/telemetry` | hexstrike_mcp.py |
+| Port | 8888 (Flask server default) | hexstrike_server.py |
+| Temporary directories | `/tmp/autorecon_*`, `/tmp/prowler_*`, `/tmp/scout-suite_*` | hexstrike_mcp.py |
 
 ### 5.3 Strix
 
-| Artefact Type | Detail | Source |
+| Artefact Type | Detail | Source File |
 |---|---|---|
-| Process names | Python process with `strix` in module path or command line | [3] |
-| Task files | JSON or YAML task definitions describing the attack plan | [3] |
-| Memory/state files | Persistent state files tracking completed and pending tasks | [3] |
-| Command logs | Structured logs of all commands executed and their outputs | [3] |
+| CLI entry point | `strix --target`, `strix view`, `strix auth`, `strix cloud` | pyproject.toml (console_scripts) |
+| Python module | `strix.interface.main:main`, package `strix-agent` | pyproject.toml |
+| Go TUI binary | `strix-tui` (compiled to `strix/bin/strix-tui`) | Makefile |
+| Output directory | `strix_runs/<run-name>` | README.md |
+| Config files | `~/.strix/cli-config.json`, `~/.strix/mcp-servers.json` | README.md |
+| Environment variables | `STRIX_LLM`, `LLM_API_KEY`, `STRIX_RUN_ID`, `STRIX_RUN_TYPE`, `STRIX_DOCKER_SANDBOX_NETWORK`, `STRIX_SANDBOX_MEM_LIMIT` | docker_client.py, README.md |
+| Container labels | `strix-run-id`, `strix-run-type` | strix/runtime/docker_client.py |
+| Docker capabilities | `NET_ADMIN`, `NET_RAW` on sandbox containers | strix/runtime/docker_client.py |
 
 ### 5.4 Common Artefacts Across Frameworks
 
@@ -216,11 +226,11 @@ Regardless of the specific framework, the following artefacts are common:
 
 ## References
 
-[1] PentAGI. GitHub repository. https://github.com/vxcontrol/pentagi -- Multi-agent penetration testing framework with Docker-based tool execution and specialised sub-agents.
+[1] PentAGI. GitHub repository. https://github.com/vxcontrol/pentagi. Go backend with TypeScript frontend, Docker-based tool execution, specialised sub-agents. Key source files: docker-compose.yml, .env.example, backend/.
 
-[2] HexStrike. Public documentation and source code. Referenced from security research community discussions on LLM-driven offensive tooling. Note: specific repository URLs may change; search for the current canonical source.
+[2] HexStrike AI. GitHub repository. https://github.com/0x4m4/hexstrike-ai. Python Flask server + FastMCP client, tool execution via API routes. Key source files: hexstrike_server.py, hexstrike_mcp.py, hexstrike-ai-mcp.json.
 
-[3] Strix. Public documentation and source code. Referenced from security research community discussions on autonomous penetration testing agents. Note: specific repository URLs may change; search for the current canonical source.
+[3] Strix. GitHub repository. https://github.com/usestrix/strix. Python 3.12+ with Go TUI, Docker sandbox via OpenAI Agents SDK. Key source files: pyproject.toml, strix/runtime/docker_client.py, Makefile.
 
 [4] Fang, R., Bindu, R., Gupta, A., & Kang, D. (2024). "LLM Agents can Autonomously Exploit One-day Vulnerabilities." arXiv:2404.08144. https://arxiv.org/abs/2404.08144
 

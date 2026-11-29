@@ -1,50 +1,68 @@
-title: PentAGI Framework Process and Command-Line Artefacts
+title: PentAGI Framework Docker and Process Artefacts
 id: 6f8b1c3d-7a9e-4d2f-ef4a-6b8c1d3e5f7a
 status: experimental
 description: >
-    Detects process creation events with command-line arguments, working
-    directories, or image paths associated with the PentAGI autonomous
-    penetration testing framework. PentAGI uses a Python-based agent loop
-    that orchestrates tools through subprocess calls.
+    Detects indicators of the PentAGI autonomous penetration testing framework.
+    PentAGI is a Go backend with a TypeScript frontend that orchestrates tools
+    inside Docker containers via the Docker socket. Detection targets Docker
+    image names, container names, network names, environment variables and
+    file paths verified in the official source code.
 references:
-    - https://github.com/ProjectZeroDays/PentAGI
-    - https://attack.mitre.org/techniques/T1059/006/
+    - https://github.com/vxcontrol/pentagi
+    - https://github.com/vxcontrol/pentagi/blob/main/docker-compose.yml
+    - https://github.com/vxcontrol/pentagi/blob/main/.env.example
+    - https://attack.mitre.org/techniques/T1059/
 author: Rumais PP
-date: 2024/11/29
-modified: 2024/11/29
+date: 2026/11/29
+modified: 2026/11/29
 tags:
     - attack.execution
-    - attack.t1059.006
-    - detection.ai_agent
-    - detection.framework_artefact
+    - attack.t1059
+custom:
+    category: ai_agent_framework
 logsource:
     category: process_creation
-    product: windows
+    product: linux
 detection:
-    selection_cmdline:
+    selection_docker_images:
         CommandLine|contains:
-            - 'pentagi'
-            - 'pent_agi'
-            - 'pentagent'
-    selection_module:
+            - 'vxcontrol/pentagi'
+            - 'vxcontrol/pgvector'
+            - 'vxcontrol/scraper'
+            - 'vxcontrol/kali-linux'
+    selection_container_names:
         CommandLine|contains:
-            - 'pentagi.agent'
-            - 'pentagi.tools'
-            - 'pentagi.planner'
-            - 'pentagi.executor'
-    selection_workdir:
-        CurrentDirectory|contains:
+            - '--name pentagi'
+            - '--name pgvector'
+            - '--name pgexporter'
+    selection_network:
+        CommandLine|contains:
+            - 'pentagi-network'
+    selection_compose:
+        CommandLine|contains:
+            - 'docker compose'
+            - 'docker-compose'
+        FolderPath|contains:
             - 'pentagi'
-            - 'PentAGI'
-    condition: selection_cmdline or selection_module or selection_workdir
+    selection_env_vars:
+        CommandLine|contains:
+            - 'PENTAGI_LISTEN_PORT'
+            - 'PENTAGI_POSTGRES_PASSWORD'
+            - 'PENTAGI_DOCKER_SOCKET'
+            - 'DOCKER_INSIDE=true'
+    selection_paths:
+        CommandLine|contains:
+            - '/opt/pentagi/'
+            - 'pentagidb'
+    condition: 1 of selection_*
 fields:
     - CommandLine
     - ParentCommandLine
     - ParentImage
-    - CurrentDirectory
+    - FolderPath
     - User
     - UtcTime
 falsepositives:
-    - Legitimate authorised penetration testing using PentAGI
-    - Security research in controlled lab environments
+    - Authorised penetration testing using PentAGI in a controlled lab
+    - Development or CI builds of the PentAGI project itself
 level: high

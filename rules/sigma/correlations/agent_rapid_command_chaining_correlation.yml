@@ -1,0 +1,25 @@
+title: Rapid Sequential Command Execution Correlation
+id: a1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+type: event_count
+status: experimental
+description: >
+    Correlates process creation events from scripting interpreter parents.
+    Flags when more than 5 child processes are spawned by the same parent
+    within 10 seconds, suggesting automated agent command chaining.
+references:
+    - https://attack.mitre.org/techniques/T1059/
+author: Rumais PP
+date: 2026/11/29
+modified: 2026/11/29
+tags:
+    - attack.execution
+    - attack.t1059
+custom:
+    category: ai_agent_behaviour
+rule: 8a1f3c5e-2b4d-4e6f-9a8b-1c3d5e7f9a2b
+group-by:
+    - ParentProcessId
+timespan: 10s
+condition:
+    gte: 6
+level: medium

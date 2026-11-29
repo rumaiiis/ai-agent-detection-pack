@@ -1,50 +1,58 @@
-title: HexStrike Framework Process and Command-Line Artefacts
+title: HexStrike AI Framework Process and File Artefacts
 id: 7a9c2d4e-8b1f-4e3a-fa5b-7c9d2e4f6a8b
 status: experimental
 description: >
-    Detects process creation events with command-line arguments, file paths,
-    or module names associated with the HexStrike AI-driven offensive security
-    framework. HexStrike uses a task-based architecture with an LLM planner
-    and tool executor.
+    Detects indicators of the HexStrike AI offensive security framework.
+    HexStrike is a Python tool with a FastMCP client (hexstrike_mcp.py) that
+    forwards tool calls to a Flask server (hexstrike_server.py) on port 8888.
+    Indicators are verified against the official source code at
+    github.com/0x4m4/hexstrike-ai.
 references:
-    - https://github.com/hex-strike/hexstrike
+    - https://github.com/0x4m4/hexstrike-ai
+    - https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_mcp.py
+    - https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_server.py
     - https://attack.mitre.org/techniques/T1059/006/
 author: Rumais PP
-date: 2024/11/29
-modified: 2024/11/29
+date: 2026/11/29
+modified: 2026/11/29
 tags:
     - attack.execution
     - attack.t1059.006
-    - detection.ai_agent
-    - detection.framework_artefact
+custom:
+    category: ai_agent_framework
 logsource:
     category: process_creation
-    product: windows
+    product: linux
 detection:
-    selection_cmdline:
+    selection_server_script:
         CommandLine|contains:
-            - 'hexstrike'
-            - 'hex_strike'
-            - 'hex-strike'
-    selection_module:
+            - 'hexstrike_server.py'
+            - 'hexstrike_server'
+    selection_mcp_client:
         CommandLine|contains:
-            - 'hexstrike.core'
-            - 'hexstrike.agent'
-            - 'hexstrike.tools'
-            - 'hexstrike.planner'
+            - 'hexstrike_mcp.py'
+            - 'hexstrike_mcp'
+    selection_env_port:
+        CommandLine|contains:
+            - 'HEXSTRIKE_PORT'
+            - 'HEXSTRIKE_HOST'
+    selection_api_endpoint:
+        CommandLine|contains:
+            - '127.0.0.1:8888'
+            - 'localhost:8888'
     selection_workdir:
-        CurrentDirectory|contains:
-            - 'hexstrike'
-            - 'HexStrike'
-    condition: selection_cmdline or selection_module or selection_workdir
+        FolderPath|contains:
+            - 'hexstrike-ai'
+    condition: 1 of selection_*
 fields:
     - CommandLine
     - ParentCommandLine
     - ParentImage
-    - CurrentDirectory
+    - FolderPath
     - User
     - UtcTime
 falsepositives:
-    - Legitimate authorised penetration testing using HexStrike
-    - Security research in controlled lab environments
+    - Authorised penetration testing using HexStrike in a controlled lab
+    - Development or testing of the HexStrike project itself
+    - Other services running on port 8888
 level: high

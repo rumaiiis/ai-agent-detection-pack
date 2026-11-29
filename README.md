@@ -81,9 +81,9 @@ graph TD
 | Burst Reconnaissance (Linux) | `agent_burst_reconnaissance_linux.yml` | T1082, T1083, T1087.001, T1016 | Linux | High |
 | Deep Process Tree with Interpreter Root | `agent_deep_process_tree.yml` | T1059.001, T1059.006 | Windows | Medium |
 | Rapid Temp File Creation (Output Capture) | `agent_tool_output_capture.yml` | T1059, T1074.001 | Windows | Low |
-| PentAGI Framework Artefacts | `agent_pentagi_artefacts.yml` | T1059.006 | Windows | High |
-| HexStrike Framework Artefacts | `agent_hexstrike_artefacts.yml` | T1059.006 | Windows | High |
-| Strix Framework Artefacts | `agent_strix_artefacts.yml` | T1059.006 | Windows | High |
+| PentAGI Framework Artefacts | `agent_pentagi_artefacts.yml` | T1059 | Linux | High |
+| HexStrike AI Framework Artefacts | `agent_hexstrike_artefacts.yml` | T1059.006 | Linux | High |
+| Strix Agent Framework Artefacts | `agent_strix_artefacts.yml` | T1059.006 | Linux | High |
 | Broad Multi-Category Enumeration | `agent_enumeration_breadth.yml` | T1046, T1082, T1083, T1087, T1135 | Windows | Medium |
 | Python-Shell-Tool Chain (Linux) | `agent_python_shell_tool_chain_linux.yml` | T1059.004, T1059.006 | Linux | Medium |
 
@@ -110,7 +110,8 @@ ai-agent-detection-pack/
 │   ├── threat-model.md            # Agent behaviour mapped to MITRE ATT&CK
 │   └── detection-hypotheses.md    # 10 testable behavioural hypotheses (DH-001..DH-010)
 ├── rules/
-│   ├── sigma/                     # 10 Sigma detection rules
+│   ├── sigma/                     # 10 base Sigma detection rules
+│   │   └── correlations/          # 5 Sigma correlation rules (event_count)
 │   └── kql/                       # 9 KQL queries (7 direct + 2 correlation)
 ├── analysis/
 │   ├── generate_synthetic_data.py # Synthetic process-creation log generator
@@ -137,7 +138,7 @@ This generates synthetic process-creation logs for 8 agent sessions and 8 human 
 
 ### Deploy Sigma rules
 
-The rules in `rules/sigma/` are vendor-neutral and can be converted using [sigma-cli](https://github.com/SigmaHQ/sigma-cli) or deployed directly in tools that support the Sigma format.
+The base rules in `rules/sigma/` are vendor-neutral and can be converted using [sigma-cli](https://github.com/SigmaHQ/sigma-cli) or deployed directly in tools that support the Sigma format. The correlation rules in `rules/sigma/correlations/` follow the Sigma correlation specification (type: event_count) and require sigma-cli 4.0+ or pySigma with correlation support for validation and conversion.
 
 ### Deploy KQL queries
 
@@ -145,7 +146,7 @@ The queries in `rules/kql/` target the `DeviceProcessEvents`, `DeviceFileEvents`
 
 ## Content
 
-- **10 Sigma rules** covering rapid command chaining, burst reconnaissance, process tree analysis, tool output capture, framework artefacts (PentAGI, HexStrike, Strix), enumeration breadth, and Python-shell-tool chains
+- **10 base Sigma rules** plus **5 correlation rules** covering rapid command chaining, burst reconnaissance, process tree analysis, tool output capture, framework artefacts (PentAGI, HexStrike, Strix), enumeration breadth, and Python-shell-tool chains
 - **9 KQL queries** for Microsoft Sentinel, including 2 time-window correlation queries for multi-stage detection
 - **Lab methodology** for safely running agent frameworks in isolation (`docs/lab-design.md`)
 - **Threat model** mapping agent behaviour to MITRE ATT&CK (`docs/threat-model.md`)

@@ -1,0 +1,29 @@
+title: Burst Linux Reconnaissance Correlation
+id: c3d4e5f6-7a8b-4c9d-0e1f-2a3b4c5d6e7f
+type: event_count
+status: experimental
+description: >
+    Correlates Linux discovery command executions from the same parent
+    process. Flags when more than 5 discovery commands run within 30 seconds,
+    indicating automated burst reconnaissance typical of AI agent frameworks.
+references:
+    - https://attack.mitre.org/tactics/TA0007/
+    - https://attack.mitre.org/techniques/T1082/
+author: Rumais PP
+date: 2026/11/29
+modified: 2026/11/29
+tags:
+    - attack.discovery
+    - attack.t1082
+    - attack.t1083
+    - attack.t1087.001
+    - attack.t1016
+custom:
+    category: ai_agent_behaviour
+rule: 9c3f5e7a-4d6b-4a9f-bc1d-3e5f7a9b2c4d
+group-by:
+    - ParentProcessId
+timespan: 30s
+condition:
+    gte: 6
+level: high

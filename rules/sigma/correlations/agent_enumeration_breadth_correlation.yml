@@ -1,0 +1,29 @@
+title: Broad Multi-Category Enumeration Correlation
+id: d4e5f6a7-8b9c-4d0e-1f2a-3b4c5d6e7f8a
+type: event_count
+status: experimental
+description: >
+    Correlates Windows discovery commands from the same parent process.
+    Flags when more than 5 discovery commands across multiple categories
+    run within 60 seconds, indicating an automated agent enumeration sweep.
+references:
+    - https://attack.mitre.org/tactics/TA0007/
+    - https://attack.mitre.org/techniques/T1082/
+author: Rumais PP
+date: 2026/11/29
+modified: 2026/11/29
+tags:
+    - attack.discovery
+    - attack.t1046
+    - attack.t1082
+    - attack.t1087
+    - attack.t1135
+custom:
+    category: ai_agent_behaviour
+rule: 9c2e4f6a-1d3b-4a5c-bc7d-9e1f3a5b7c9d
+group-by:
+    - ParentProcessId
+timespan: 60s
+condition:
+    gte: 6
+level: medium

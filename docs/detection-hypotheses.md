@@ -183,9 +183,9 @@ A core behaviour of LLM-driven agents is the feedback loop: execute a command, c
 
 ### Description
 
-PentAGI is an open-source AI-powered penetration testing agent that orchestrates security tools through an LLM planning loop. Its architecture involves a central Python process that manages tool execution, result parsing, and planning. Observable artefacts include specific process names, command-line arguments, Python module paths, and configuration files.
+PentAGI is an open-source AI-powered penetration testing system written in Go (backend) with a TypeScript frontend. It orchestrates tools inside Docker containers by mounting the host Docker socket. Observable artefacts include Docker image names (`vxcontrol/pentagi`, `vxcontrol/kali-linux`), container names (`pentagi`, `pgvector`, `scraper`), network names (`pentagi-network`), environment variables (`PENTAGI_*`, `DOCKER_INSIDE`), and file paths (`/opt/pentagi/`).
 
-**Reference:** PentAGI GitHub repository (https://github.com/vxcontrol/pentagi), public documentation and source code review.
+**Reference:** PentAGI GitHub repository (https://github.com/vxcontrol/pentagi), verified from docker-compose.yml and .env.example.
 
 ### Data Source
 
@@ -193,11 +193,12 @@ PentAGI is an open-source AI-powered penetration testing agent that orchestrates
 
 ### Expected Signal
 
-- Process image path containing `pentagi` (e.g., `*/pentagi/*`, module imports referencing `pentagi`)
-- Command-line arguments referencing PentAGI configuration files or task definitions
-- Python processes with `pentagi` in `sys.path` or as a module argument (`python -m pentagi`)
-- Working directory containing characteristic PentAGI project structure files
-- Docker container names or image references containing `pentagi`
+- Docker image references: `vxcontrol/pentagi`, `vxcontrol/pgvector`, `vxcontrol/scraper`, `vxcontrol/kali-linux`
+- Container names: `pentagi`, `pgvector`, `pgexporter`, `scraper`
+- Network name: `pentagi-network`
+- Environment variables: `PENTAGI_LISTEN_PORT`, `PENTAGI_DOCKER_SOCKET`, `DOCKER_INSIDE=true`
+- File paths: `/opt/pentagi/data`, `/opt/pentagi/ssl`, database name `pentagidb`
+- Ports: 8443 (web UI), 9443 (scraper) bound to 127.0.0.1
 
 ### Likely False Positives
 
@@ -216,9 +217,9 @@ PentAGI is an open-source AI-powered penetration testing agent that orchestrates
 
 ### Description
 
-HexStrike is an AI-driven offensive security framework that automates multi-stage attack workflows. It uses a modular architecture where the LLM selects and sequences offensive tools. Observable indicators include its characteristic binary names, configuration paths, and execution patterns.
+HexStrike AI is a Python offensive security framework with a two-process architecture: a FastMCP client (`hexstrike_mcp.py`) and a Flask server (`hexstrike_server.py`) on port 8888. The server exposes tool execution via API routes (`/api/command`, `/api/tools/<name>`). Observable indicators include the server and client scripts, the MCP config file (`hexstrike-ai-mcp.json`), log file (`hexstrike.log`), and environment variables (`HEXSTRIKE_PORT`, `HEXSTRIKE_HOST`).
 
-**Reference:** Public HexStrike documentation and repository analysis.
+**Reference:** HexStrike AI GitHub repository (https://github.com/0x4m4/hexstrike-ai), verified from hexstrike_server.py, hexstrike_mcp.py, and requirements.txt.
 
 ### Data Source
 
@@ -226,11 +227,13 @@ HexStrike is an AI-driven offensive security framework that automates multi-stag
 
 ### Expected Signal
 
-- Process image paths containing `hexstrike` or related binary names
-- Command-line flags characteristic of HexStrike's tool orchestration (e.g., `--agent-mode`, `--target-spec`)
-- Configuration files in characteristic locations (e.g., `hexstrike.yaml`, `hexstrike.toml`)
-- Working directories with HexStrike's expected folder structure
-- Network connections to HexStrike's default API ports or endpoints
+- Server process: `python3 hexstrike_server.py` (Flask app on port 8888)
+- MCP client: `python3 hexstrike_mcp.py --server http://localhost:8888`
+- MCP config: `hexstrike-ai-mcp.json`
+- Log file: `hexstrike.log` in the working directory
+- Environment variables: `HEXSTRIKE_PORT` (default 8888), `HEXSTRIKE_HOST`
+- API traffic to `127.0.0.1:8888` on routes `/api/command`, `/api/tools/*`
+- Working directory containing `hexstrike-ai`
 
 ### Likely False Positives
 
@@ -249,9 +252,9 @@ HexStrike is an AI-driven offensive security framework that automates multi-stag
 
 ### Description
 
-Strix is an open-source autonomous security testing agent that uses LLM-guided decision making to plan and execute offensive operations. Its execution model involves a persistent agent process that spawns tool subprocesses based on LLM output.
+Strix is an open-source autonomous security testing agent written in Python 3.12+ (package `strix-agent`) with a Go-based TUI (`strix-tui`). It runs tools inside Docker containers with `NET_ADMIN`/`NET_RAW` capabilities using the OpenAI Agents SDK. Observable indicators include CLI commands (`strix --target`, `strix view`), environment variables (`STRIX_*`), container labels (`strix-run-id`, `strix-run-type`), output directories (`strix_runs/`), and config files (`~/.strix/`).
 
-**Reference:** Public Strix documentation and source code analysis.
+**Reference:** Strix GitHub repository (https://github.com/usestrix/strix), verified from pyproject.toml, strix/runtime/docker_client.py, and Makefile.
 
 ### Data Source
 
@@ -259,11 +262,13 @@ Strix is an open-source autonomous security testing agent that uses LLM-guided d
 
 ### Expected Signal
 
-- Process names or paths containing `strix` or its known component names
-- Python module invocations referencing Strix packages
-- Characteristic Strix command-line parameters (e.g., `--autonomous`, `--task-file`)
-- Agent log files or working directories matching Strix conventions
-- API calls to LLM providers (OpenAI, Anthropic) originating from Strix's known user-agent strings
+- CLI commands: `strix --target`, `strix -n --target`, `strix view`, `strix auth`, `strix cloud`
+- Python entry point: `strix.interface.main:main`, package name `strix-agent`
+- Go TUI binary: `strix-tui`
+- Output directory: `strix_runs/<run-name>`
+- Config files: `~/.strix/cli-config.json`, `~/.strix/mcp-servers.json`
+- Environment variables: `STRIX_LLM`, `STRIX_RUN_ID`, `STRIX_RUN_TYPE`, `STRIX_DOCKER_SANDBOX_NETWORK`
+- Docker container labels: `strix-run-id`, `strix-run-type`
 
 ### Likely False Positives
 
