@@ -48,6 +48,33 @@ sigma convert -t kusto -p microsoft_xdr rules/sigma/*.yml
 
 9 queries targeting `DeviceProcessEvents`, `DeviceFileEvents`, and `Syslog`. Includes two time-window correlation queries for multi-stage detection (recon-then-exploit, command cadence anomaly). Adjust table and field names for your environment.
 
+## Sample output
+
+```text
+$ python scripts/validate_rules.py
+[+] Loading 15 Sigma rules...
+[+] Loading test events from tests/
+
+  agent_rapid_command_chaining.yml
+    [+] MATCH  tests/agent_rapid_commands.json         (3 events matched)
+    [-] SKIP   tests/human_slow_commands.json          (0 events, correct)
+
+  agent_burst_reconnaissance_windows.yml
+    [+] MATCH  tests/agent_recon_burst.json            (5 events matched)
+    [-] SKIP   tests/admin_routine_checks.json         (0 events, correct)
+
+  agent_deep_process_tree.yml
+    [+] MATCH  tests/agent_deep_tree.json              (2 events matched)
+
+  agent_prompt_injection_api.yml
+    [+] MATCH  tests/prompt_injection_api.json         (1 event matched)
+
+  ... (11 more rules)
+
+[*] Results: 15 rules tested, 15 passed, 0 failed
+[*] Coverage: 22 ATT&CK techniques across 8 tactics
+```
+
 ## Timing analysis
 
 ```bash
