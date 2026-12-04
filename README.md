@@ -121,3 +121,10 @@ All frameworks run in an isolated personal lab against systems I own. No real or
 ## Author
 
 **Rumais PP** -- Detection Engineer -- [rumaiiis.github.io](https://rumaiiis.github.io) -- [LinkedIn](https://www.linkedin.com/in/rumais-pp)
+
+## Docker
+
+```bash
+docker build -t rumaiiis/ai-agent-detection-pack .
+docker run --rm rumaiiis/ai-agent-detection-pack
+```
