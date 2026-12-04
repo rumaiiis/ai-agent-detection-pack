@@ -2,221 +2,93 @@
 
 [![CI](https://github.com/rumaiiis/ai-agent-detection-pack/actions/workflows/ci.yml/badge.svg)](https://github.com/rumaiiis/ai-agent-detection-pack/actions/workflows/ci.yml)
 
-> **Status:** Initial release: detection rules, analysis tooling, and documentation built; validated against synthetic data only
+LLM-driven attack agents (PentAGI, HexStrike, Strix, and whatever ships next month) chain recon, exploitation, and post-ex faster than any human operator. They also leave different traces. This pack catches those traces.
 
-Behaviour-based detections for LLM-driven offensive security agents: autonomous frameworks that chain reconnaissance, exploitation and post-exploitation with a language model making the decisions.
+10 Sigma rules, 5 correlation rules, 9 KQL queries for Sentinel, a timing analysis script, and the research docs behind all of it.
 
-## Overview
+## What gives agents away
 
-Offensive tooling is changing. Open-source agent frameworks can now run multi-stage attacks with little human input, moving faster than a human operator and leaving different traces. Traditional indicators such as hashes and IP addresses change constantly and do not hold up against them.
+Agents are fast and predictable. A human pentester runs `whoami`, reads the output, thinks, then runs `net user`. An agent fires both in under a second with machine-regular intervals. That behavioural gap is the detection surface.
 
-This project researches how these agents behave on a host and on the network, and turns that research into practical, testable detections that defenders can deploy.
+| Signal | What to look for |
+| --- | --- |
+| Command cadence | Sub-second intervals with low variance (CoV ~0.2 vs ~0.6 for humans) |
+| Recon bursts | 5+ discovery commands inside a 30-second window |
+| Process trees | Deep interpreter chains: python > bash > nmap > python > nuclei |
+| Output capture | Rapid temp file create-read-delete cycles (agent parsing tool output) |
+| Framework artefacts | Known process names and CLI args for PentAGI, HexStrike, Strix |
+| Enumeration breadth | Multiple ATT&CK discovery sub-techniques hit in quick succession |
 
-## Methodology
+## Rules
 
-The detection development process follows a research-driven workflow from threat modelling through to testable rules:
+### Sigma
 
-```mermaid
-graph TD
-    A[Threat Modelling] --> B[Behavioural Hypothesis]
-    B --> C[Lab Observation]
-    C --> D[Feature Extraction]
-    D --> E{Signal Separates<br/>Agent from Human?}
-    E -->|Yes| F[Write Detection Rule]
-    E -->|No| G[Refine Hypothesis]
-    G --> B
-    F --> H[Create Test Cases]
-    H --> I[Validate Against<br/>Synthetic Data]
-    I --> J{Acceptable<br/>False-Positive Rate?}
-    J -->|Yes| K[Add to Detection Pack]
-    J -->|No| L[Tune Thresholds]
-    L --> H
-
-    subgraph Research Phase
-        A
-        B
-        C
-    end
-
-    subgraph Analysis Phase
-        D
-        E
-        G
-    end
-
-    subgraph Engineering Phase
-        F
-        H
-        I
-        J
-        K
-        L
-    end
-```
-
-## Research Questions
-
-- What host and network behaviour distinguishes an AI-driven agent from a human operator running the same techniques?
-- How early in the attack chain can that behaviour be detected reliably?
-- Which detection signals stay stable as frameworks and models change?
-
-## Detection Areas
-
-| Behaviour | Example Signals | Key Metric |
-| --- | --- | --- |
-| Rapid command chaining | Unusually short and regular intervals between process executions | Inter-command interval standard deviation |
-| Tool output parsing | Characteristic patterns of tool output being captured and re-used as input | Temp file create-read-delete cadence |
-| Process trees | Interpreter and shell chains typical of agent orchestration | Process tree depth with interpreter root |
-| Reconnaissance bursts | High-volume, broad discovery activity in a short window | Discovery commands per 30-second window |
-| Framework artefacts | Known file, process and command-line traits of public agent frameworks | Exact match on known indicators |
-| Enumeration breadth | Multiple ATT&CK Discovery sub-techniques in rapid succession | Distinct discovery categories per minute |
-| Command cadence | Machine-like regularity in inter-command timing | Coefficient of variation, burstiness score |
-
-## Detection Rules
-
-### Sigma Rules
-
-| Rule | File | ATT&CK | Platform | Level |
-| --- | --- | --- | --- | --- |
-| Rapid Sequential Command Execution | `agent_rapid_command_chaining.yml` | T1059 | Windows | Medium |
-| Burst Reconnaissance (Windows) | `agent_burst_reconnaissance_windows.yml` | T1082, T1087.001, T1016, T1033 | Windows | High |
-| Burst Reconnaissance (Linux) | `agent_burst_reconnaissance_linux.yml` | T1082, T1083, T1087.001, T1016 | Linux | High |
-| Deep Process Tree with Interpreter Root | `agent_deep_process_tree.yml` | T1059.001, T1059.006 | Windows | Medium |
-| Rapid Temp File Creation (Output Capture) | `agent_tool_output_capture.yml` | T1059, T1074.001 | Windows | Low |
-| PentAGI Framework Artefacts | `agent_pentagi_artefacts.yml` | T1059 | Linux | High |
-| HexStrike AI Framework Artefacts | `agent_hexstrike_artefacts.yml` | T1059.006 | Linux | High |
-| Strix Agent Framework Artefacts | `agent_strix_artefacts.yml` | T1059.006 | Linux | High |
-| Broad Multi-Category Enumeration | `agent_enumeration_breadth.yml` | T1046, T1082, T1083, T1087, T1135 | Windows | Medium |
-| Python-Shell-Tool Chain (Linux) | `agent_python_shell_tool_chain_linux.yml` | T1059.004, T1059.006 | Linux | Medium |
-
-### KQL Queries (Microsoft Sentinel)
-
-| Query | File | Type |
-| --- | --- | --- |
-| Rapid Command Chaining | `agent_rapid_command_chaining.kql` | Direct detection |
-| Burst Reconnaissance (Windows) | `agent_burst_reconnaissance_windows.kql` | Direct detection |
-| Burst Reconnaissance (Linux) | `agent_burst_reconnaissance_linux.kql` | Direct detection |
-| Deep Process Tree | `agent_deep_process_tree.kql` | Direct detection |
-| Tool Output Capture | `agent_tool_output_capture.kql` | Direct detection |
-| Framework Artefacts (Combined) | `agent_framework_artefacts.kql` | Direct detection |
-| Enumeration Breadth | `agent_enumeration_breadth.kql` | Direct detection |
-| Recon-then-Exploit Correlation | `correlation_recon_then_exploit.kql` | Time-window correlation |
-| Command Cadence Anomaly | `correlation_command_cadence_anomaly.kql` | Time-window correlation |
-
-## Repository Structure
-
-```
-ai-agent-detection-pack/
-├── docs/
-│   ├── lab-design.md              # Isolated lab architecture and safety controls
-│   ├── threat-model.md            # Agent behaviour mapped to MITRE ATT&CK
-│   └── detection-hypotheses.md    # 10 testable behavioural hypotheses (DH-001..DH-010)
-├── rules/
-│   ├── sigma/                     # 10 base Sigma detection rules
-│   │   └── correlations/          # 5 Sigma correlation rules (event_count)
-│   └── kql/                       # 9 KQL queries (7 direct + 2 correlation)
-├── analysis/
-│   ├── generate_synthetic_data.py # Synthetic process-creation log generator
-│   ├── analyse_command_timing.py  # Timing and sequence feature analysis
-│   ├── requirements.txt           # Python dependencies (stdlib only)
-│   └── data/                      # Generated synthetic datasets and results
-├── tests/
-│   ├── sigma/                     # Synthetic test events per Sigma rule
-│   └── kql/                       # Test scenarios for KQL correlation queries
-└── README.md
-```
-
-## Quick Start
-
-### Run the analysis on synthetic data
-
-```bash
-# No external dependencies required (Python 3.8+)
-cd analysis
-python analyse_command_timing.py
-```
-
-This generates synthetic process-creation logs for 8 agent sessions and 8 human sessions, computes timing features, and classifies each session. Expected output: 100% classification accuracy on synthetic data, with agent sessions showing about 360 ms average inter-command intervals (coefficient of variation about 0.2) versus about 13 s for human operators (about 0.6). Exact values vary slightly between runs because the data is randomly generated.
-
-### Deploy Sigma rules
-
-All rules pass `sigma check rules/sigma` with no errors or issues.
-
-The base rules in `rules/sigma/` are vendor-neutral and convert with [sigma-cli](https://github.com/SigmaHQ/sigma-cli), for example to Microsoft Defender XDR KQL:
+All rules pass `sigma check` clean and convert with [sigma-cli](https://github.com/SigmaHQ/sigma-cli):
 
 ```bash
 sigma convert -t kusto -p microsoft_xdr rules/sigma/*.yml
 ```
 
-The correlation rules in `rules/sigma/correlations/` follow the [Sigma correlation specification](https://github.com/SigmaHQ/sigma-specification) (`event_count`). They convert with backends that support correlations, such as Splunk (`sigma convert -t splunk -p sysmon rules/sigma`). The Kusto backend does not support correlation rules yet, so equivalent hand-written KQL correlation queries are provided in `rules/kql/`.
+| Rule | ATT&CK | Level |
+| --- | --- | --- |
+| `agent_rapid_command_chaining.yml` | T1059 | Medium |
+| `agent_burst_reconnaissance_windows.yml` | T1082, T1087.001, T1016, T1033 | High |
+| `agent_burst_reconnaissance_linux.yml` | T1082, T1083, T1087.001, T1016 | High |
+| `agent_deep_process_tree.yml` | T1059.001, T1059.006 | Medium |
+| `agent_tool_output_capture.yml` | T1059, T1074.001 | Low |
+| `agent_pentagi_artefacts.yml` | T1059 | High |
+| `agent_hexstrike_artefacts.yml` | T1059.006 | High |
+| `agent_strix_artefacts.yml` | T1059.006 | High |
+| `agent_enumeration_breadth.yml` | T1046, T1082, T1083, T1087, T1135 | Medium |
+| `agent_python_shell_tool_chain_linux.yml` | T1059.004, T1059.006 | Medium |
 
-### Deploy KQL queries
+5 correlation rules in `rules/sigma/correlations/` use `event_count` grouping. The Kusto backend doesn't support correlations yet, so hand-written KQL equivalents are in `rules/kql/`.
 
-The queries in `rules/kql/` target the `DeviceProcessEvents`, `DeviceFileEvents`, and `Syslog` tables in Microsoft Sentinel. Adjust table and field names for your environment.
+### KQL (Sentinel)
 
-## Content
+9 queries targeting `DeviceProcessEvents`, `DeviceFileEvents`, and `Syslog`. Includes two time-window correlation queries for multi-stage detection (recon-then-exploit, command cadence anomaly). Adjust table and field names for your environment.
 
-- **10 base Sigma rules** plus **5 correlation rules** covering rapid command chaining, burst reconnaissance, process tree analysis, tool output capture, framework artefacts (PentAGI, HexStrike, Strix), enumeration breadth, and Python-shell-tool chains
-- **9 KQL queries** for Microsoft Sentinel, including 2 time-window correlation queries for multi-stage detection
-- **Lab methodology** for safely running agent frameworks in isolation (`docs/lab-design.md`)
-- **Threat model** mapping agent behaviour to MITRE ATT&CK (`docs/threat-model.md`)
-- **Detection hypotheses** with data sources, expected signals, and false-positive guidance (`docs/detection-hypotheses.md`)
-- **Analysis tooling** that computes timing and sequence features from process-creation logs
-- **Synthetic test data** for validating each rule and testing the analysis pipeline
+## Timing analysis
 
-## Tech Stack
+```bash
+cd analysis
+python analyse_command_timing.py
+```
 
-Sigma, KQL, Microsoft Sentinel, Sysmon, auditd, Wazuh, Python (standard library), MITRE ATT&CK
+No dependencies beyond Python 3.8+. Generates synthetic process logs for 8 agent and 8 human sessions, computes timing features, and classifies each. Agent sessions average ~360ms between commands (CoV ~0.2); human sessions average ~13s (CoV ~0.6).
 
-## Roadmap
+## Repo layout
 
-- [x] Isolated lab design and safety controls
-- [x] Threat modelling and MITRE ATT&CK mapping
-- [x] Detection hypotheses with measurable behavioural signals
-- [x] Sigma detection rules with ATT&CK tags
-- [x] KQL equivalents with time-window correlation queries
-- [x] Behavioural analysis tooling with synthetic data
-- [x] Test cases for all rules
-- [ ] Telemetry collection from live agent and human-operator runs
-- [ ] Validation against real lab telemetry
-- [ ] Tuning thresholds based on observed false-positive rates
-- [ ] Additional framework coverage as new tools emerge
-- [ ] Network-level detection rules (DNS, HTTP patterns)
+```
+rules/sigma/              10 base + 5 correlation rules
+rules/kql/                9 KQL queries (7 direct, 2 correlation)
+analysis/                 Timing feature extraction + synthetic data generator
+tests/                    Test events per rule
+docs/lab-design.md        Isolated lab setup and safety controls
+docs/threat-model.md      Agent behaviour mapped to MITRE ATT&CK
+docs/detection-hypotheses.md   10 testable hypotheses (DH-001..DH-010)
+```
 
-## Limitations and Future Work
+## Caveats
 
-### Current limitations
+**Synthetic data only so far.** Thresholds are calibrated against modelled behaviour, not live agent runs. Validation against real telemetry is next.
 
-1. **Synthetic data only.** All detection thresholds are calibrated against synthetic data that models expected agent behaviour. Real-world validation against live agent framework runs in the lab environment described in `docs/lab-design.md` is the next priority.
+**Environment tuning required.** CI/CD pipelines, config management (Ansible, Puppet), and monitoring agents can trip the behavioural rules. Each rule documents expected false positives, but you'll need local allowlists.
 
-2. **Threshold sensitivity.** The timing-based rules (rapid chaining, burst reconnaissance, cadence anomaly) use fixed thresholds (e.g., 10-second windows, 30-second windows, 500ms standard deviation). These will need tuning per environment, since baseline command rates vary between organisations.
+**Framework coverage will lag.** Artefact rules cover PentAGI, HexStrike, and Strix. The behavioural rules (timing, process trees, enumeration breadth) are framework-agnostic and more durable.
 
-3. **Framework coverage.** The artefact-based rules cover three public frameworks (PentAGI, HexStrike, Strix). The LLM agent ecosystem is growing rapidly, and new frameworks may use different process names, module structures, and execution patterns.
+**Evasion is possible.** An agent that injects random delays or avoids known artefacts can dodge some rules. The timing-based detections are harder to evade without slowing the attack down, which is still a win for defence.
 
-4. **Evasion potential.** A sufficiently advanced agent framework could introduce artificial delays between commands, randomise timing, or avoid known artefacts. The behavioural rules (timing, process trees, enumeration breadth) are more resilient to this than artefact-based rules, but deliberate evasion remains a concern.
+## Ethics
 
-5. **False-positive tuning.** Environments with heavy scripted automation, CI/CD pipelines, or configuration management tools (Ansible, Puppet, Chef) may trigger behavioural rules. Each rule lists expected false positives, but site-specific allowlisting will be needed.
+All frameworks run in an isolated personal lab against systems I own. No real org data, customer info, or proprietary detections. All datasets are synthetic. This is defensive research.
 
-6. **Linux process tree visibility.** Linux process tree analysis depends on auditd configuration. Environments without comprehensive auditd or Sysmon for Linux may not capture sufficient parent-child relationship data.
+## See also
 
-### Future work
-
-- **Live validation**: Run the full rule set against PentAGI, HexStrike, and Strix in the isolated lab, collect real Sysmon/auditd telemetry, and compare detection rates and false-positive rates.
-- **Network-level detections**: Develop rules for DNS query patterns, HTTP request cadence, and API call sequences that distinguish agent-driven network activity.
-- **Model-agnostic signals**: Investigate which behavioural signals remain stable across different LLM backends (GPT-4, Claude, open-weight models) driving the same framework.
-- **Temporal clustering**: Build more sophisticated statistical models for command timing that go beyond simple threshold-based detection.
-- **Community rule contributions**: Accept and validate community-contributed rules for additional agent frameworks as they become public.
-
-## Data and Ethics
-
-All agent frameworks are run only inside an isolated personal lab against systems I own. No real organisational data, customer information or proprietary detection content is included. All datasets in this repository are synthetic and clearly labelled. This project is defensive research.
-
-## See Also
-
-- [detection-as-code](https://github.com/rumaiiis/detection-as-code) -- CI/CD pipeline for Sigma rules with automated testing against attack telemetry
-- [sentinel-coverage-dashboard](https://github.com/rumaiiis/sentinel-coverage-dashboard) -- MITRE ATT&CK coverage mapping and gap analysis for Sentinel
-- [evtx-triage](https://github.com/rumaiiis/evtx-triage) -- DFIR triage tool for Windows event logs
+- [detection-as-code](https://github.com/rumaiiis/detection-as-code) -- CI/CD pipeline for Sigma rule testing
+- [sentinel-coverage-dashboard](https://github.com/rumaiiis/sentinel-coverage-dashboard) -- ATT&CK coverage mapping for Sentinel
+- [evtx-triage](https://github.com/rumaiiis/evtx-triage) -- DFIR triage for Windows event logs
 
 ## Author
 
-**Rumais PP** · Cyber Threat Detection Engineer · [rumaiiis.github.io](https://rumaiiis.github.io) · [LinkedIn](https://www.linkedin.com/in/rumais-pp)
+**Rumais PP** -- Detection Engineer -- [rumaiiis.github.io](https://rumaiiis.github.io) -- [LinkedIn](https://www.linkedin.com/in/rumais-pp)
