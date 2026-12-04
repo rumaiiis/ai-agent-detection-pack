@@ -1,0 +1,51 @@
+title: Installation of Suspicious AI/ML Packages from Untrusted Sources
+id: 8d2e6f4a-1b3c-4e5d-9a7f-2c4b6d8e0a1f
+status: experimental
+description: >
+    Detects pip or conda installing AI/ML packages from non-standard indexes
+    or git repositories. AI supply chain attacks use typosquatted packages
+    or malicious forks to inject backdoors into ML pipelines.
+references:
+    - https://attack.mitre.org/techniques/T1195/002/
+    - https://atlas.mitre.org/techniques/AML.T0010
+author: Rumais PP
+date: 2026/12/04
+tags:
+    - attack.initial_access
+    - attack.t1195.002
+    - ai.supply_chain
+custom:
+    category: ai_agent_behaviour
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_pip:
+        Image|endswith:
+            - '\pip.exe'
+            - '\pip3.exe'
+            - '\conda.exe'
+        CommandLine|contains: 'install'
+    selection_untrusted:
+        CommandLine|contains:
+            - '--index-url'
+            - '--extra-index-url'
+            - 'git+http'
+            - 'git+https'
+            - '--trusted-host'
+            - '--no-verify'
+    filter_official:
+        CommandLine|contains:
+            - 'pypi.org'
+            - 'anaconda.org'
+            - 'conda-forge'
+    condition: selection_pip and selection_untrusted and not filter_official
+fields:
+    - CommandLine
+    - ParentImage
+    - User
+    - UtcTime
+falsepositives:
+    - Private package repositories used in corporate environments
+    - Development builds from internal git repositories
+level: medium

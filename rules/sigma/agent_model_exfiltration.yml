@@ -1,0 +1,44 @@
+title: Large File Upload to Model Registry or Storage After Training
+id: 3e8b1c4d-6a2f-4d7e-9b5c-1a3e5f7d9b2c
+status: experimental
+description: >
+    Detects large file uploads (model weights, checkpoints) to external
+    model registries or cloud storage. May indicate model exfiltration by a
+    compromised training pipeline or insider threat.
+references:
+    - https://attack.mitre.org/techniques/T1567/
+    - https://atlas.mitre.org/techniques/AML.T0024
+author: Rumais PP
+date: 2026/12/04
+tags:
+    - attack.exfiltration
+    - attack.t1567
+    - ai.model_theft
+custom:
+    category: ai_agent_behaviour
+logsource:
+    category: proxy
+detection:
+    selection_method:
+        cs-method:
+            - 'PUT'
+            - 'POST'
+    selection_target:
+        c-uri|contains:
+            - 'huggingface.co/api/models'
+            - 'ml.azure.com/models'
+            - 'storage.googleapis.com'
+            - 'amazonaws.com'
+            - '/api/2.0/mlflow/model-versions'
+    selection_size:
+        sc-bytes|gte: 104857600
+    condition: selection_method and selection_target and selection_size
+fields:
+    - c-uri
+    - sc-bytes
+    - src_ip
+    - cs-User-Agent
+falsepositives:
+    - Legitimate model deployment to production registries
+    - Scheduled model checkpoint uploads
+level: high

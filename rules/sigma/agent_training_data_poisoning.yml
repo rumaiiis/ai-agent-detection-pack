@@ -1,0 +1,47 @@
+title: Bulk Modification of Training Dataset Files
+id: 5c7a9e3b-2d4f-4a6e-8b1c-3e5d7f9a2b4c
+status: experimental
+description: >
+    Detects rapid creation or modification of many files in directories
+    commonly used for ML training data. Training data poisoning attacks
+    inject malicious samples to influence model behavior.
+references:
+    - https://atlas.mitre.org/techniques/AML.T0020
+    - https://attack.mitre.org/techniques/T1565/001/
+author: Rumais PP
+date: 2026/12/04
+tags:
+    - attack.impact
+    - attack.t1565.001
+    - ai.data_poisoning
+custom:
+    category: ai_agent_behaviour
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection_path:
+        TargetFilename|contains:
+            - '\datasets\'
+            - '\training_data\'
+            - '\train\'
+            - '\data\raw\'
+            - '\data\processed\'
+    selection_ext:
+        TargetFilename|endswith:
+            - '.csv'
+            - '.json'
+            - '.jsonl'
+            - '.parquet'
+            - '.tsv'
+            - '.txt'
+    condition: selection_path and selection_ext
+fields:
+    - TargetFilename
+    - Image
+    - User
+    - UtcTime
+falsepositives:
+    - Legitimate ETL pipelines refreshing training datasets
+    - Data engineering batch imports
+level: medium

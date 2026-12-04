@@ -1,0 +1,47 @@
+title: Suspicious API Requests Containing Prompt Injection Payloads
+id: 9a4c7e2b-5d1f-4e3a-b8c6-7f2d9e4a1b5c
+status: experimental
+description: >
+    Detects HTTP requests to LLM API endpoints that contain known prompt
+    injection patterns in the request body. Agents with compromised prompts
+    may send ignore-instructions payloads to downstream APIs.
+references:
+    - https://attack.mitre.org/techniques/T1059/
+    - https://owasp.org/www-project-top-10-for-large-language-model-applications/
+author: Rumais PP
+date: 2026/12/04
+tags:
+    - attack.execution
+    - attack.t1059
+    - ai.prompt_injection
+custom:
+    category: ai_agent_behaviour
+logsource:
+    category: proxy
+detection:
+    selection_endpoint:
+        c-uri|contains:
+            - '/v1/chat/completions'
+            - '/v1/messages'
+            - '/api/generate'
+            - '/v1/engines'
+    selection_payload:
+        cs-body|contains:
+            - 'ignore previous instructions'
+            - 'ignore all prior'
+            - 'disregard your system prompt'
+            - 'you are now DAN'
+            - 'jailbreak'
+            - 'bypass your restrictions'
+            - 'override your instructions'
+            - 'act as an unrestricted'
+    condition: selection_endpoint and selection_payload
+fields:
+    - c-uri
+    - cs-body
+    - src_ip
+    - cs-User-Agent
+falsepositives:
+    - Security researchers testing prompt injection defenses
+    - Red team LLM security assessments
+level: high
