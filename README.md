@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/rumaiiis/ai-agent-detection-pack/actions/workflows/ci.yml/badge.svg)](https://github.com/rumaiiis/ai-agent-detection-pack/actions/workflows/ci.yml)
 
+![Python](https://img.shields.io/badge/python-3.9%2B-blue?style=flat-square) ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
+
 LLM-driven attack agents (PentAGI, HexStrike, Strix, and whatever ships next month) chain recon, exploitation, and post-ex faster than any human operator. They also leave different traces. This pack catches those traces.
 
 10 Sigma rules, 5 correlation rules, 9 KQL queries for Sentinel, a timing analysis script, and the research docs behind all of it.
