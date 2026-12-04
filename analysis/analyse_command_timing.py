@@ -29,7 +29,7 @@ from collections import defaultdict
 from datetime import datetime
 
 
-def parse_timestamp(ts_str):
+def parse_timestamp(ts_str: str) -> datetime:
     """Parse ISO 8601 timestamp string to datetime."""
     # Handle both formats: with and without milliseconds
     for fmt in ("%Y-%m-%dT%H:%M:%S.%fZ", "%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%dT%H:%M:%S.%f"):
@@ -40,7 +40,7 @@ def parse_timestamp(ts_str):
     raise ValueError(f"Cannot parse timestamp: {ts_str}")
 
 
-def load_csv(filepath):
+def load_csv(filepath: str) -> list[dict[str, str]]:
     """Load process-creation events from CSV."""
     events = []
     with open(filepath, "r") as f:
@@ -50,7 +50,7 @@ def load_csv(filepath):
     return events
 
 
-def load_json(filepath):
+def load_json(filepath: str) -> list[dict[str, str]]:
     """Load process-creation events from JSON (array of objects or NDJSON)."""
     events = []
     with open(filepath, "r") as f:
@@ -64,7 +64,7 @@ def load_json(filepath):
     return events
 
 
-def compute_inter_command_intervals(timestamps):
+def compute_inter_command_intervals(timestamps: list[datetime]) -> list[float]:
     """Compute intervals between consecutive timestamps in milliseconds."""
     if len(timestamps) < 2:
         return []
@@ -75,7 +75,7 @@ def compute_inter_command_intervals(timestamps):
     return intervals
 
 
-def compute_burstiness(intervals):
+def compute_burstiness(intervals: list[float]) -> float:
     """
     Compute burstiness score using the Goh-Barabasi measure.
 
@@ -96,7 +96,7 @@ def compute_burstiness(intervals):
     return (sigma - mu) / (sigma + mu)
 
 
-def compute_coefficient_of_variation(intervals):
+def compute_coefficient_of_variation(intervals: list[float]) -> float:
     """
     Compute coefficient of variation (CV = stddev / mean).
 
@@ -111,7 +111,7 @@ def compute_coefficient_of_variation(intervals):
     return statistics.stdev(intervals) / mu
 
 
-def estimate_process_tree_depth(events):
+def estimate_process_tree_depth(events: list[dict[str, str]]) -> int:
     """
     Estimate the maximum process tree depth from parent-child relationships.
 
@@ -137,7 +137,7 @@ def estimate_process_tree_depth(events):
     return max_depth
 
 
-def count_distinct_commands(events):
+def count_distinct_commands(events: list[dict[str, str]]) -> int:
     """Count the number of distinct command images used in a session."""
     images = set()
     for event in events:
@@ -152,7 +152,7 @@ def count_distinct_commands(events):
     return len(images)
 
 
-def classify_cadence(cv, burstiness, avg_interval_ms):
+def classify_cadence(cv: float, burstiness: float, avg_interval_ms: float) -> tuple[str, int, list[str]]:
     """
     Classify the command cadence pattern.
 
@@ -206,7 +206,7 @@ def classify_cadence(cv, burstiness, avg_interval_ms):
     return label, score, reasons
 
 
-def analyse_session(session_id, events):
+def analyse_session(session_id: str, events: list[dict[str, str]]) -> dict[str, object] | None:
     """Analyse a single session and return feature dictionary."""
     # Sort events by timestamp
     events_sorted = sorted(events, key=lambda e: e["Timestamp"])
@@ -251,7 +251,7 @@ def analyse_session(session_id, events):
     }
 
 
-def print_summary(results):
+def print_summary(results: list[dict[str, object]]) -> None:
     """Print analysis summary to stdout."""
     print("\n" + "=" * 80)
     print("AI AGENT DETECTION - COMMAND TIMING AND SEQUENCE ANALYSIS")
@@ -316,9 +316,14 @@ def print_summary(results):
     print("\n" + "=" * 80)
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Analyse process-creation logs for AI agent detection features"
+        description="Analyse process-creation logs for AI agent detection features",
+        epilog="""examples:
+  python analysis/analyse_command_timing.py                   Run with synthetic data
+  python analysis/analyse_command_timing.py --input logs.csv  Analyse real logs
+  python analysis/analyse_command_timing.py --format json --input events.json""",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
         "--input",

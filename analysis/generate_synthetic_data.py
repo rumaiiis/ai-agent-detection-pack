@@ -62,13 +62,13 @@ DISCOVERY_COMMANDS_LINUX = [
 ]
 
 
-def generate_session_id():
+def generate_session_id() -> str:
     return str(uuid.uuid4())[:8]
 
 
 def generate_agent_session(
-    base_time, session_id, device_name, user_name, parent_pid, platform="windows"
-):
+    base_time: datetime, session_id: str, device_name: str, user_name: str, parent_pid: int, platform: str = "windows"
+) -> list[dict[str, object]]:
     """
     Generate process-creation events simulating an AI agent.
 
@@ -126,8 +126,8 @@ def generate_agent_session(
 
 
 def generate_human_session(
-    base_time, session_id, device_name, user_name, parent_pid, platform="windows"
-):
+    base_time: datetime, session_id: str, device_name: str, user_name: str, parent_pid: int, platform: str = "windows"
+) -> list[dict[str, object]]:
     """
     Generate process-creation events simulating a human operator.
 
@@ -189,7 +189,7 @@ def generate_human_session(
     return events
 
 
-def generate_dataset(output_dir):
+def generate_dataset(output_dir: str) -> str:
     """Generate the full synthetic dataset."""
     os.makedirs(output_dir, exist_ok=True)
 
@@ -282,7 +282,11 @@ def generate_dataset(output_dir):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Generate synthetic process-creation logs for agent detection research"
+        description="Generate synthetic process-creation logs for agent detection research",
+        epilog="""examples:
+  python analysis/generate_synthetic_data.py                       Default output to analysis/data/
+  python analysis/generate_synthetic_data.py --output-dir ./data   Custom output directory""",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
         "--output-dir",

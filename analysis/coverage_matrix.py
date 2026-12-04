@@ -217,7 +217,13 @@ Green = covered by at least one detection rule. Red = no specific rule yet.
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate AI agent detection coverage matrix")
+    parser = argparse.ArgumentParser(
+        description="Generate AI agent detection coverage matrix",
+        epilog="""examples:
+  python analysis/coverage_matrix.py                  Generate coverage dashboard
+  python analysis/coverage_matrix.py -o ./report      Custom output directory""",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("-o", "--output-dir", type=Path, default=Path("output"))
     args = parser.parse_args()
 
